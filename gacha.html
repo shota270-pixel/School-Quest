@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ごほうびガチャ！</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+        }
+
+        body {
+            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+            background: url('images/gacha_back.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            color: #37474F;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .points-display {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .points-display .label {
+            font-size: 1.2rem;
+            color: #607D8B;
+            margin-bottom: 10px;
+        }
+
+        .points-display .amount {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #FF9800;
+            text-shadow: 2px 2px 0px rgba(255, 152, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .currency-icon {
+            width: 1em;
+            height: 1em;
+            object-fit: contain;
+            vertical-align: middle;
+        }
+
+        .gacha-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .gacha-machine {
+            width: 300px;
+            height: 350px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .machine-top {
+            width: 280px;
+            height: 280px;
+            background: linear-gradient(135deg, #FF6B9D, #C2185B);
+            border-radius: 50% 50% 20px 20px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(194, 24, 91, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .machine-window {
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border: 8px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .capsule {
+            width: 120px;
+            height: 140px;
+            position: relative;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.5s ease;
+        }
+
+        .capsule.show {
+            opacity: 1;
+            transform: scale(1);
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: scale(1) translateY(0);
+            }
+
+            50% {
+                transform: scale(1.1) translateY(-10px);
+            }
+        }
+
+        .capsule-top {
+            width: 120px;
+            height: 70px;
+            background: linear-gradient(180deg, #FF6B9D, #FF8AB4);
+            border-radius: 60px 60px 20px 20px;
+            position: relative;
+            box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .capsule-bottom {
+            width: 120px;
+            height: 70px;
+            background: linear-gradient(0deg, #FFF, #FFE);
+            border-radius: 20px 20px 60px 60px;
+            position: relative;
+            box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sticker-preview {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            z-index: 10;
+            max-width: 80%;
+            max-height: 80%;
+        }
+
+        .sticker-preview img {
+            max-width: 100px;
+            max-height: 100px;
+            object-fit: contain;
+        }
+
+        .machine-bottom {
+            width: 300px;
+            height: 80px;
+            background: linear-gradient(135deg, #C2185B, #880E4F);
+            margin: 0 auto;
+            border-radius: 0 0 20px 20px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(136, 14, 79, 0.4);
+        }
+
+        .gacha-button {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border-radius: 50%;
+            border: 8px solid #FF8C00;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #CC7000, 0 12px 20px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: all 0.2s;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .gacha-button:hover:not(.disabled) {
+            transform: translateX(-50%) translateY(-3px);
+            box-shadow: 0 11px 0 #CC7000, 0 15px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .gacha-button:active:not(.disabled) {
+            transform: translateX(-50%) translateY(4px);
+            box-shadow: 0 4px 0 #CC7000, 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .gacha-button.disabled {
+            background: #999;
+            border-color: #777;
+            box-shadow: 0 8px 0 #666, 0 12px 20px rgba(0, 0, 0, 0.4);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .cost-label {
+            font-size: 1.2rem;
+            color: #607D8B;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .collection-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .collection-container h2 {
+            color: #C2185B;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .sticker-slot {
+            aspect-ratio: 1;
+            background: white;
+            border: 3px solid #E0E0E0;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            position: relative;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .sticker-slot.empty {
+            background: #F5F5F5;
+            color: #BDBDBD;
+        }
+
+        .sticker-slot.collected {
+            background: linear-gradient(135deg, #FFF9C4, #FFF59D);
+            border-color: #FDD835;
+            cursor: pointer;
+        }
+
+        .sticker-slot.collected:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(253, 216, 53, 0.4);
+        }
+
+        .sticker-slot.sr {
+            background: linear-gradient(135deg, #FFD700, #FFA500, #FF6347);
+            border-color: #FF4500;
+            animation: rainbow 3s infinite;
+        }
+
+        @keyframes rainbow {
+
+            0%,
+            100% {
+                border-color: #FF4500;
+            }
+
+            33% {
+                border-color: #FFD700;
+            }
+
+            66% {
+                border-color: #FF6347;
+            }
+        }
+
+        .sticker-slot img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .sticker-count {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: #FF9800;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .new-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #F44336;
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .btn {
+            font-size: 1.2rem;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+            background: white;
+            color: #667eea;
+            margin: 10px;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.25);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 150px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-box .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .message-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.3rem;
+            color: #4CAF50;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .gacha-machine {
+                transform: scale(0.9);
+            }
+
+            .collection-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+        }
+
+        .spinning {
+            animation: spin 1s ease-in-out;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg) scale(0);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) rotate(180deg) scale(1.2);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg) scale(1);
+            }
+        }
+
+        /* Modal for sticker zoom */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .multi-btn {
+            background: linear-gradient(135deg, #FF6B9D 0%, #FFA07A 50%, #FF69B4 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.4),
+                0 0 30px rgba(255, 105, 180, 0.3);
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .multi-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .multi-btn:hover::before {
+            left: 100%;
+        }
+
+        .multi-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 30px rgba(255, 107, 157, 0.6),
+                0 0 50px rgba(255, 105, 180, 0.5);
+        }
+
+        .multi-btn:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .multi-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-sticker {
+            font-size: 10rem;
+            margin: 20px 0;
+        }
+
+        .modal-sticker img {
+            max-width: 300px;
+            max-height: 300px;
+            object-fit: contain;
+        }
+
+        .modal-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .modal-info {
+            font-size: 1.2rem;
+            color: #607D8B;
+            margin-top: 10px;
+        }
+
+        .modal-trivia {
+            font-size: 1rem;
+            color: #546E7A;
+            margin-top: 20px;
+            padding: 20px;
+            background: #F5F5F5;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            text-align: left;
+            line-height: 1.6;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .modal-trivia::before {
+            content: '💡 ';
+            font-size: 1.2rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #F44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(244, 67, 54, 0.3);
+        }
+
+        .modal-close:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(244, 67, 54, 0.4);
+        }
+
+        .modal-close:active {
+            transform: scale(0.95);
+        }
+
+        .rarity-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .rarity-common {
+            background: #90CAF9;
+            color: #0D47A1;
+        }
+
+        .rarity-rare {
+            background: #FFD54F;
+            color: #F57F17;
+        }
+
+        .rarity-sr {
+            background: linear-gradient(135deg, #FFD700, #FF6347);
+            color: white;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(255, 99, 71, 0.8);
+            }
+        }
+
+        .rarity-ur {
+            background: linear-gradient(135deg, #FF00FF, #00FFFF, #FFD700, #FF1493);
+            background-size: 300% 300%;
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: rainbowShift 3s infinite, urGlow 1.5s infinite alternate;
+        }
+
+        @keyframes rainbowShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes urGlow {
+            0% {
+                box-shadow: 0 0 20px rgba(255, 0, 255, 0.8), 0 0 40px rgba(0, 255, 255, 0.6);
+            }
+
+            100% {
+                box-shadow: 0 0 40px rgba(255, 215, 0, 1), 0 0 60px rgba(255, 20, 147, 0.8);
+            }
+        }
+
+        .sticker-slot.ur {
+            background: linear-gradient(135deg, #FF00FF, #00FFFF, #FFD700);
+            background-size: 200% 200%;
+            border: 3px solid #FFD700;
+            animation: urSlotShimmer 3s infinite;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+
+        @keyframes urSlotShimmer {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+                border-color: #FFD700;
+            }
+
+            25% {
+                background-position: 50% 50%;
+                border-color: #FF00FF;
+            }
+
+            50% {
+                background-position: 100% 50%;
+                border-color: #00FFFF;
+            }
+
+            75% {
+                background-position: 50% 50%;
+                border-color: #FF1493;
+            }
+        }
+
+        /* UR Special Reveal Animation */
+        .ur-reveal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 20000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ur-reveal-overlay.show {
+            display: flex;
+            animation: urFadeIn 0.5s ease;
+        }
+
+        @keyframes urFadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .ur-reveal-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ur-silhouette {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: url('images/diamond_dragon.png') center/contain no-repeat;
+            filter: brightness(0);
+            opacity: 0;
+            animation: urSilhouetteAppear 2s ease forwards;
+        }
+
+        @keyframes urSilhouetteAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            50% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1.2);
+            }
+        }
+
+        .ur-flash {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle,
+                    rgba(255, 0, 255, 0.8) 0%,
+                    rgba(0, 255, 255, 0.6) 25%,
+                    rgba(255, 215, 0, 0.6) 50%,
+                    rgba(255, 20, 147, 0.4) 75%,
+                    transparent 100%);
+            opacity: 0;
+            animation: urFlash 1.5s ease 1.5s forwards;
+        }
+
+        @keyframes urFlash {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(3);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(5);
+            }
+        }
+
+        .ur-dragon-display {
+            position: relative;
+            opacity: 0;
+            animation: urDragonAppear 1s ease 2.5s forwards;
+        }
+
+        @keyframes urDragonAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotate(-10deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .ur-dragon-img {
+            max-width: 350px;
+            max-height: 350px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 60px rgba(255, 0, 255, 0.6)) drop-shadow(0 0 90px rgba(0, 255, 255, 0.4));
+            animation: urDragonGlow 2s infinite alternate;
+        }
+
+        @keyframes urDragonGlow {
+            0% {
+                filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 60px rgba(255, 0, 255, 0.6)) drop-shadow(0 0 90px rgba(0, 255, 255, 0.4));
+            }
+
+            100% {
+                filter: drop-shadow(0 0 50px rgba(255, 215, 0, 1)) drop-shadow(0 0 80px rgba(255, 0, 255, 0.8)) drop-shadow(0 0 110px rgba(0, 255, 255, 0.6));
+            }
+        }
+
+        .ur-sparkles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .ur-sparkles::before,
+        .ur-sparkles::after {
+            content: '✨';
+            position: absolute;
+            font-size: 3rem;
+            animation: urSparkle 1.5s infinite;
+        }
+
+        .ur-sparkles::before {
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .ur-sparkles::after {
+            bottom: 10%;
+            right: 10%;
+            animation-delay: 0.75s;
+        }
+
+        @keyframes urSparkle {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.5) rotate(180deg);
+            }
+        }
+
+        /* Secret Rarity Styles */
+        .rarity-secret {
+            background: linear-gradient(135deg, #000000, #434343);
+            color: #FFD700;
+            border: 2px solid #FFD700;
+            animation: secretGlow 2s infinite alternate;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes secretGlow {
+            0% {
+                box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+                text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+            }
+
+            100% {
+                box-shadow: 0 0 30px rgba(255, 215, 0, 0.9);
+                text-shadow: 0 0 15px rgba(255, 215, 0, 0.9);
+            }
+        }
+
+        .sticker-slot.secret {
+            background: linear-gradient(135deg, #000000, #2c3e50);
+            background-size: 200% 200%;
+            border: 4px solid #000;
+            animation: secretSlotShimmer 4s infinite;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.8), inset 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes secretSlotShimmer {
+
+            0%,
+            100% {
+                border-color: #000;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+                background-color: #1a1a1a;
+            }
+
+            50% {
+                border-color: #333;
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+                background-color: #000;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <div class="header">
+            <h1>🎁 ごほうびガチャ 🎊</h1>
+            <p style="font-size: 1.2rem;">れんしゅうもんだいをがんばってジュエルをためよう！</p>
+        </div>
+
+        <div class="points-display" onclick="gacha.activateDebugMode()" style="cursor: pointer;" title="クリックでシークレット...">
+            <div class="label">✨ あなたのジュエル ✨</div>
+            <div class="amount">
+                <img src="images/jewel1.png" class="currency-icon" alt="Jewel">
+                <span id="points-amount">0</span>
+            </div>
+            <div style="margin-top: 15px; font-size: 0.95rem; color: #90A4AE; text-align: left; max-width: 350px;">
+                <div style="margin-bottom: 5px;">📝 <strong>練習問題:</strong> 10ジュエル/問</div>
+                <div style="margin-bottom: 5px;">⭐ <strong>自分の学年以上:</strong> 20ジュエル/問（2倍！）</div>
+                <div>🎉 <strong>テスト初回合格:</strong> 1000ジュエル</div>
+            </div>
+            <div id="debug-indicator"
+                style="display: none; margin-top: 10px; padding: 8px; background: #FF9800; color: white; border-radius: 10px; font-weight: bold;">
+                🔧 デバッグモード ON
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 30px 0;">
+            <button id="birthday-bonus-btn" onclick="gacha.claimBirthdayBonus()" style="background: linear-gradient(135deg, #FF1493, #FF69B4, #FFD700); 
+                       color: white; 
+                       border: none; 
+                       padding: 20px 40px; 
+                       font-size: 1.3rem; 
+                       font-weight: bold; 
+                       border-radius: 15px; 
+                       cursor: pointer; 
+                       box-shadow: 0 8px 20px rgba(255, 20, 147, 0.4), 0 0 30px rgba(255, 215, 0, 0.3);
+                       transition: all 0.3s ease;
+                       position: relative;
+                       overflow: hidden;">
+                🎁 誕生月ドラゴンをもらう 🎁
+            </button>
+        </div>
+
+        <!-- Pickup Selection UI -->
+        <div
+            style="text-align: center; margin: 20px 0; background: rgba(255, 255, 255, 0.9); padding: 15px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); max-width: 500px; margin-left: auto; margin-right: auto;">
+            <h3 style="margin: 0 0 10px 0; color: #667eea;">✨ ピックアップ設定 ✨</h3>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <label for="pickup-select" style="font-weight: bold;">モード:</label>
+                <select id="pickup-select" onchange="gacha.setPickupMode(this.value)"
+                    style="padding: 8px; border-radius: 8px; border: 2px solid #ddd; font-size: 1rem;">
+                    <option value="none" selected>まんべんなく (全種類)</option>
+                    <option value="month">今月の運勢 (誕生月ドラゴン)</option>
+                    <option value="grade1">1年生編 (動物・入学)</option>
+                    <option value="grade2">2年生編 (乗り物・九九)</option>
+                    <option value="grade3">3年生編 (果物)</option>
+                    <option value="grade4">4年生編 (文房具)</option>
+                    <option value="grade5">5年生編 (冒険)</option>
+                    <option value="grade6">6年生編 (宇宙・未来)</option>
+                </select>
+            </div>
+            <div id="pickup-description" style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+                現在の月の誕生石ドラゴンが出やすくなっています！
+            </div>
+        </div>
+
+        <div class="gacha-container">
+            <div class="cost-label">💰 1回まわす = <img src="jewel1.png" class="currency-icon" alt="Jewel"
+                    style="width: 1.2em; height: 1.2em; vertical-align: bottom;"> 100ジュエル</div>
+            <div class="gacha-machine">
+                <div class="machine-top">
+                    <div class="machine-window">
+                        <div class="capsule" id="capsule">
+                            <div class="capsule-top"></div>
+                            <div class="sticker-preview" id="sticker-preview">❓</div>
+                            <div class="capsule-bottom"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="machine-bottom">
+                    <button class="gacha-button" id="gacha-btn" onclick="gacha.spin()">
+                        回す
+                    </button>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap;"
+                id="multi-spin-container">
+                <button class="multi-btn" onclick="gacha.multiSpin(10)">
+                    10連ガチャ (1000ジュエル)
+                </button>
+            </div>
+            <div class="message-box" id="message-box"></div>
+        </div>
+
+        <div class="collection-container">
+            <h2>📚 ステッカーコレクション</h2>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="label">収集率</div>
+                    <div class="value" id="collection-rate">0%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="label">持っているステッカー</div>
+                    <div class="value"><span id="collected-count">0</span> / <span id="master-total-count">0</span>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="label">総ステッカー数</div>
+                    <div class="value" id="total-stickers">0</div>
+                </div>
+            </div>
+            <div class="collection-grid" id="collection-grid"></div>
+        </div>
+
+        <div style="text-align: center;">
+            <button class="btn" onclick="window.location.href='index.html'">もどる</button>
+        </div>
+    </div>
+
+    <!-- Sticker Zoom Modal -->
+    <div class="modal-overlay" id="sticker-modal" onclick="gacha.closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="gacha.closeModal()">×</button>
+            <div class="modal-sticker" id="modal-sticker"></div>
+            <div class="modal-name" id="modal-name"></div>
+            <div class="rarity-badge" id="modal-rarity"></div>
+            <div class="modal-info" id="modal-info"></div>
+            <div class="modal-trivia" id="modal-trivia"></div>
+        </div>
+    </div>
+
+    <!-- UR Special Reveal Animation -->
+    <div id="ur-reveal-overlay" class="ur-reveal-overlay">
+        <div class="ur-reveal-content">
+            <div class="ur-silhouette"></div>
+            <div class="ur-flash"></div>
+            <div class="ur-dragon-display">
+                <img src="diamond_dragon.png" alt="Diamond Dragon" class="ur-dragon-img">
+                <div class="ur-sparkles"></div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        const STICKERS = [
+            // 動物 (10種類)
+            { id: 1, emoji: '🐶', name: 'いぬ', rarity: 'common', trivia: '<ruby>犬<rt>いぬ</rt></ruby>の<ruby>鼻<rt>はな</rt></ruby>のシワ（<ruby>鼻紋<rt>はなもん</rt></ruby>）は<ruby>人間<rt>にんげん</rt></ruby>の<ruby>指紋<rt>しもん</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じで、<ruby>一匹<rt>いっぴき</rt></ruby>ずつ<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>違<rt>ちが</rt></ruby>います。<ruby>迷子<rt>まいご</rt></ruby>になっても<ruby>鼻<rt>はな</rt></ruby>の<ruby>模様<rt>もよう</rt></ruby>で<ruby>見分<rt>みわ</rt></ruby>けられるほど<ruby>正確<rt>せいかく</rt></ruby>です。' },
+            { id: 2, emoji: '🐱', name: 'ねこ', rarity: 'common', trivia: '<ruby>猫<rt>ねこ</rt></ruby>は「<ruby>甘<rt>あま</rt></ruby>い」と<ruby>感<rt>かん</rt></ruby>じる<ruby>味覚<rt>みかく</rt></ruby>を<ruby>持<rt>も</rt></ruby>っていません。ケーキなどを<ruby>欲<rt>ほ</rt></ruby>しがるのは、<ruby>甘<rt>あま</rt></ruby>さではなくミルクなどの「<ruby>脂肪分<rt>しぼうぶん</rt></ruby>」に<ruby>惹<rt>ひ</rt></ruby>かれているからです。' },
+            { id: 3, emoji: '🐰', name: 'うさぎ', rarity: 'common', trivia: 'うさぎは<ruby>頭<rt>あたま</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かさなくても、ほぼ360<ruby>度<rt>ど</rt></ruby>を<ruby>見渡<rt>みわた</rt></ruby>せます。<ruby>敵<rt>てき</rt></ruby>が<ruby>近<rt>ちか</rt></ruby>づいてきてもすぐに<ruby>逃<rt>に</rt></ruby>げられる、すごいレーダーの<ruby>目<rt>め</rt></ruby>を<ruby>持<rt>も</rt></ruby>っています。' },
+            { id: 4, emoji: '🐻', name: 'くま', rarity: 'common', trivia: '<ruby>冬眠中<rt>とうみんちゅう</rt></ruby>のくまは、<ruby>数<rt>すう</rt></ruby>ヶ<ruby>月間<rt>げつかん</rt></ruby>ずっとウンチもおしっこもしません。<ruby>体<rt>からだ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>でリサイクルして、<ruby>栄養<rt>えいよう</rt></ruby>を<ruby>作<rt>つく</rt></ruby>り<ruby>出<rt>だ</rt></ruby>す<ruby>特別<rt>とくべつ</rt></ruby>な<ruby>体<rt>からだ</rt></ruby>を<ruby>持<rt>も</rt></ruby>っています。' },
+            { id: 5, emoji: '🐼', name: 'パンダ', rarity: 'common', trivia: 'パンダのしっぽは「<ruby>黒<rt>くろ</rt></ruby>」ではなく「<ruby>白<rt>しろ</rt></ruby>」が<ruby>正解<rt>せいかい</rt></ruby>！ぬいぐるみでは<ruby>黒<rt>くろ</rt></ruby>くされがちですが、<ruby>本物<rt>ほんもの</rt></ruby>のしっぽは<ruby>真<rt>ま</rt></ruby>っ<ruby>白<rt>しろ</rt></ruby>でフサフサです。' },
+            { id: 6, emoji: '🦁', name: 'ライオン', rarity: 'common', trivia: '<ruby>狩<rt>か</rt></ruby>りをするのはお<ruby>母<rt>かあ</rt></ruby>さん（メス）たちのグループの<ruby>役目<rt>やくめ</rt></ruby>です。お<ruby>父<rt>とう</rt></ruby>さん（オス）はあまり<ruby>狩<rt>か</rt></ruby>りをしませんが、ご<ruby>飯<rt>はん</rt></ruby>を<ruby>食<rt>た</rt></ruby>べるのは<ruby>一番<rt>いちばん</rt></ruby><ruby>最初<rt>さいしょ</rt></ruby>です。' },
+            { id: 7, emoji: '🐯', name: 'とら', rarity: 'common', trivia: 'トラのシマシマ<ruby>模様<rt>もよう</rt></ruby>は、<ruby>毛皮<rt>けがわ</rt></ruby>だけでなく<ruby>地肌<rt>じはだ</rt></ruby>（<ruby>皮膚<rt>ひふ</rt></ruby>）にも<ruby>同<rt>おな</rt></ruby>じ<ruby>模様<rt>もよう</rt></ruby>がついています。<ruby>毛<rt>け</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>剃<rt>そ</rt></ruby>ってもシマシマのままです。' },
+            { id: 8, emoji: '🦊', name: 'きつね', rarity: 'common', trivia: 'キツネは<ruby>地球<rt>ちきゅう</rt></ruby>の「<ruby>磁石<rt>じしゃく</rt></ruby>の<ruby>力<rt>ちから</rt></ruby>（<ruby>磁場<rt>じば</rt></ruby>）」を<ruby>感<rt>かん</rt></ruby>じる<ruby>能力<rt>のうりょく</rt></ruby>があります。<ruby>雪<rt>ゆき</rt></ruby>の<ruby>下<rt>した</rt></ruby>に<ruby>隠<rt>かく</rt></ruby>れているネズミの<ruby>位置<rt>いち</rt></ruby>を<ruby>測<rt>はか</rt></ruby>って、ジャンプして<ruby>捕<rt>つか</rt></ruby>まえます。' },
+            { id: 9, emoji: '🐸', name: 'かえる', rarity: 'common', trivia: 'カエルはご<ruby>飯<rt>はん</rt></ruby>を<ruby>飲<rt>の</rt></ruby>み<ruby>込<rt>こ</rt></ruby>むとき、<ruby>目玉<rt>めだま</rt></ruby>を<ruby>口<rt>くち</rt></ruby>の<ruby>奥<rt>おく</rt></ruby>へ<ruby>引<rt>ひ</rt></ruby>っ<ruby>込<rt>こ</rt></ruby>めます。その<ruby>目玉<rt>めだま</rt></ruby>で<ruby>押<rt>お</rt></ruby>す<ruby>力<rt>ちから</rt></ruby>を<ruby>上手<rt>じょうず</rt></ruby>につかって、<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>を<ruby>胃<rt>い</rt></ruby>に<ruby>押<rt>お</rt></ruby>し<ruby>込<rt>こ</rt></ruby>んでいます。' },
+            { id: 10, emoji: '🐧', name: 'ペンギン', rarity: 'common', trivia: 'ペンギンの<ruby>足<rt>あし</rt></ruby>は<ruby>実<rt>じつ</rt></ruby>はとても<ruby>長<rt>なが</rt></ruby>いです。<ruby>体<rt>からだ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で「<ruby>空気椅子<rt>くうきいす</rt></ruby>」のようにずっと<ruby>膝<rt>ひざ</rt></ruby>を<ruby>曲<rt>ま</rt></ruby>げた<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>隠<rt>かく</rt></ruby>れているだけなんです。' },
+
+            // 乗り物 (10種類)
+            { id: 11, emoji: '🚗', name: 'くるま', rarity: 'common', trivia: '<ruby>車<rt>くるま</rt></ruby>のウィンカーがカチカチ<ruby>鳴<rt>な</rt></ruby>るのは、<ruby>昔<rt>むかし</rt></ruby>の<ruby>部品<rt>ぶひん</rt></ruby>が<ruby>動<rt>うご</rt></ruby>いていた<ruby>物理的<rt>ぶつりてき</rt></ruby>な<ruby>音<rt>おと</rt></ruby>の<ruby>名残<rt>なごり</rt></ruby>です。<ruby>今<rt>いま</rt></ruby>はわざわざスピーカーで<ruby>電子音<rt>でんしおん</rt></ruby>を<ruby>鳴<rt>な</rt></ruby>らしています。' },
+            { id: 12, emoji: '🚕', name: 'タクシー', rarity: 'common', trivia: '<ruby>日本<rt>にほん</rt></ruby>のタクシーのドアが<ruby>自動<rt>じどう</rt></ruby>で<ruby>開<rt>ひら</rt></ruby>くのは<ruby>世界<rt>せかい</rt></ruby>でも<ruby>珍<rt>めずら</rt></ruby>しいです。1964<ruby>年<rt>ねん</rt></ruby>の<ruby>東京<rt>とうきょう</rt></ruby>オリンピックで、<ruby>外国人<rt>がいこくじん</rt></ruby><ruby>観光客<rt>かんこうきゃく</rt></ruby>を<ruby>驚<rt>おどろ</rt></ruby>かせようと<ruby>広<rt>ひろ</rt></ruby>まりました。' },
+            { id: 13, emoji: '🚌', name: 'バス', rarity: 'common', trivia: '<ruby>日本<rt>にほん</rt></ruby>で<ruby>最初<rt>さいしょ</rt></ruby>のバスは<ruby>定員<rt>ていいん</rt></ruby>たったの6<ruby>名<rt>めい</rt></ruby>でした。<ruby>今<rt>いま</rt></ruby>のようなどこでも<ruby>停<rt>と</rt></ruby>まるバスではなく、<ruby>蒸気<rt>じょうき</rt></ruby><ruby>自動車<rt>じどうしゃ</rt></ruby>を<ruby>改造<rt>かいぞう</rt></ruby>した<ruby>小<rt>ちい</rt></ruby>さな<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>でした。' },
+            { id: 14, emoji: '🚎', name: 'トロリーバス', rarity: 'common', trivia: '<ruby>屋根<rt>やね</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の<ruby>線<rt>せん</rt></ruby>（<ruby>架線<rt>かせん</rt></ruby>）から<ruby>電気<rt>でんき</rt></ruby>をもらって<ruby>走<rt>はし</rt></ruby>るバスです。タイヤで<ruby>走<rt>はし</rt></ruby>りますが、<ruby>法律<rt>ほうりつ</rt></ruby>では<ruby>自動車<rt>じどうしゃ</rt></ruby>ではなく「<ruby>電車<rt>でんしゃ</rt></ruby>」の<ruby>仲間<rt>なかま</rt></ruby>になります。' },
+            { id: 15, emoji: '🚓', name: 'パトカー', rarity: 'common', trivia: 'パトカーの<ruby>下半分<rt>したはんぶん</rt></ruby>が<ruby>黒<rt>くろ</rt></ruby>いのは、<ruby>昔<rt>むかし</rt></ruby>の<ruby>道路<rt>どうろ</rt></ruby>が<ruby>泥<rt>どろ</rt></ruby>だらけで<ruby>汚<rt>よご</rt></ruby>れを<ruby>目立<rt>めだ</rt></ruby>たなくするためでした。<ruby>白黒<rt>しろくろ</rt></ruby>のカラーは<ruby>遠<rt>とお</rt></ruby>くからでも<ruby>目立<rt>めだ</rt></ruby>ちます。' },
+            { id: 16, emoji: '🚑', name: 'きゅうきゅうしゃ', rarity: 'common', trivia: '<ruby>救急車<rt>きゅうきゅうしゃ</rt></ruby>の「ピーポー」というサイレンは、<ruby>昔<rt>むかし</rt></ruby>の<ruby>音<rt>おと</rt></ruby>がうるさいと<ruby>言<rt>い</rt></ruby>われ、フランスの<ruby>救急車<rt>きゅうきゅうしゃ</rt></ruby>をヒントに<ruby>作<rt>つく</rt></ruby>られた<ruby>優<rt>やさ</rt></ruby>しい<ruby>電子音<rt>でんしおん</rt></ruby>です。' },
+            { id: 17, emoji: '🚒', name: 'しょうぼうしゃ', rarity: 'common', trivia: '<ruby>消防車<rt>しょうぼうしゃ</rt></ruby>が<ruby>赤<rt>あか</rt></ruby>いのは、「<ruby>緊急<rt>きんきゅう</rt></ruby>の<ruby>車<rt>くるま</rt></ruby>（<ruby>消防車<rt>しょうぼうしゃ</rt></ruby>）は<ruby>朱色<rt>しゅいろ</rt></ruby>にすること」と<ruby>日本<rt>にほん</rt></ruby>の<ruby>法律<rt>ほうりつ</rt></ruby>でしっかりと<ruby>決<rt>き</rt></ruby>められているからです。' },
+            { id: 18, emoji: '🚂', name: 'でんしゃ', rarity: 'common', trivia: '<ruby>線路<rt>せんろ</rt></ruby>の<ruby>下<rt>した</rt></ruby>に<ruby>石<rt>いし</rt></ruby>（バラスト）がいっぱい<ruby>敷<rt>し</rt></ruby>いてあるのは、<ruby>電車<rt>でんしゃ</rt></ruby>の<ruby>重<rt>おも</rt></ruby>さや<ruby>揺<rt>ゆ</rt></ruby>れを<ruby>吸収<rt>きゅうしゅう</rt></ruby>し、<ruby>雨水<rt>あまみず</rt></ruby>を<ruby>逃<rt>に</rt></ruby>がして<ruby>草<rt>くさ</rt></ruby>が<ruby>生<rt>は</rt></ruby>えるのを<ruby>防<rt>ふせ</rt></ruby>ぐためです。' },
+            { id: 19, emoji: '✈️', name: 'ひこうき', rarity: 'common', trivia: '<ruby>飛行機<rt>ひこうき</rt></ruby>の<ruby>機内食<rt>きないしょく</rt></ruby>が<ruby>少<rt>すこ</rt></ruby>し<ruby>濃<rt>こ</rt></ruby>い<ruby>味付<rt>あじつ</rt></ruby>けになっているのは、<ruby>空<rt>そら</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>だと<ruby>気圧<rt>きあつ</rt></ruby>が<ruby>下<rt>さ</rt></ruby>がって<ruby>乾燥<rt>かんそう</rt></ruby>し、<ruby>人間<rt>にんげん</rt></ruby>の<ruby>舌<rt>した</rt></ruby>が<ruby>味<rt>あじ</rt></ruby>を<ruby>感<rt>かん</rt></ruby>じにくくなるからです。' },
+            { id: 20, emoji: '🚁', name: 'ヘリコプター', rarity: 'common', trivia: 'ヘリコプターの<ruby>言葉<rt>ことば</rt></ruby>の<ruby>由来<rt>ゆらい</rt></ruby>は「ヘリコ（らせん）」と「プター（<ruby>翼<rt>つばさ</rt></ruby>）」です。<ruby>恐竜<rt>きょうりゅう</rt></ruby>のプテラノドン（<ruby>翼竜<rt>よくりゅう</rt></ruby>）のプテラと<ruby>同<rt>おな</rt></ruby>じ<ruby>仲間<rt>なかま</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>です。' },
+
+            // 果物 (10種類)
+            { id: 21, emoji: '🍎', name: 'りんご', rarity: 'common', trivia: 'りんごを<ruby>切<rt>き</rt></ruby>ると<ruby>茶色<rt>ちゃいろ</rt></ruby>くなるのはポリフェノールの<ruby>働<rt>はたら</rt></ruby>き。<ruby>切<rt>き</rt></ruby>った<ruby>後<rt>あと</rt></ruby>に<ruby>薄<rt>うす</rt></ruby>い<ruby>塩水<rt>しおみず</rt></ruby>につけると、バリアができて<ruby>綺麗<rt>きれい</rt></ruby>な<ruby>色<rt>いろ</rt></ruby>のままになります。' },
+            { id: 22, emoji: '🍊', name: 'みかん', rarity: 'common', trivia: 'みかんの<ruby>皮<rt>かわ</rt></ruby>を<ruby>剥<rt>む</rt></ruby>いたときにつく<ruby>白<rt>しろ</rt></ruby>い<ruby>筋<rt>すじ</rt></ruby>には「アルベド」というカッコいい<ruby>名前<rt>なまえ</rt></ruby>があり、お<ruby>腹<rt>なか</rt></ruby>の<ruby>調子<rt>ちょうし</rt></ruby>を<ruby>整<rt>ととの</rt></ruby>える<ruby>栄養<rt>えいよう</rt></ruby>がたっぷり<ruby>入<rt>はい</rt></ruby>っています。' },
+            { id: 23, emoji: '🍋', name: 'レモン', rarity: 'common', trivia: 'レモンはビタミンCの<ruby>王様<rt>おうさま</rt></ruby>のようなイメージですが、<ruby>実<rt>じつ</rt></ruby>は<ruby>赤<rt>あか</rt></ruby>ピーマンやアセロラの<ruby>方<rt>ほう</rt></ruby>が、<ruby>同<rt>おな</rt></ruby>じ<ruby>量<rt>りょう</rt></ruby>ならビタミンCがたくさん<ruby>入<rt>はい</rt></ruby>っています。' },
+            { id: 24, emoji: '🍌', name: 'バナナ', rarity: 'common', trivia: 'バナナは<ruby>木<rt>き</rt></ruby>に<ruby>実<rt>みの</rt></ruby>るように<ruby>見<rt>み</rt></ruby>えますが、<ruby>実<rt>じつ</rt></ruby>は「<ruby>巨大<rt>きょだい</rt></ruby>な<ruby>草<rt>くさ</rt></ruby>」の<ruby>仲間<rt>なかま</rt></ruby>です。<ruby>一度<rt>いちど</rt></ruby><ruby>実<rt>み</rt></ruby>がなるとその<ruby>草<rt>くさ</rt></ruby>は<ruby>枯<rt>か</rt></ruby>れ、<ruby>横<rt>よこ</rt></ruby>からまた<ruby>新<rt>あたら</rt></ruby>しい<ruby>芽<rt>め</rt></ruby>が<ruby>生<rt>は</rt></ruby>えてきます。' },
+            { id: 25, emoji: '🍉', name: 'すいか', rarity: 'common', trivia: 'スイカのシマシマ<ruby>模様<rt>もよう</rt></ruby>は、もともと<ruby>砂漠<rt>さばく</rt></ruby>で<ruby>鳥<rt>とり</rt></ruby>に「ここにあるよ！」と<ruby>目立<rt>めだ</rt></ruby>たせて<ruby>食<rt>た</rt></ruby>べてもらい、<ruby>種<rt>たね</rt></ruby>を<ruby>遠<rt>とお</rt></ruby>くへ<ruby>運<rt>はこ</rt></ruby>んでもらうための<ruby>目印<rt>めじるし</rt></ruby>でした。' },
+            { id: 26, emoji: '🍇', name: 'ぶどう', rarity: 'common', trivia: 'ぶどうの<ruby>皮<rt>かわ</rt></ruby>についている<ruby>白<rt>しろ</rt></ruby>い<ruby>粉<rt>こな</rt></ruby>は、<ruby>農薬<rt>のうやく</rt></ruby>ではなく「ブルーム」という<ruby>天然<rt>てんねん</rt></ruby><ruby>成分<rt>せいぶん</rt></ruby>です。<ruby>乾燥<rt>かんそう</rt></ruby>や<ruby>病気<rt>びょうき</rt></ruby>から<ruby>実<rt>み</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る、<ruby>新鮮<rt>しんせん</rt></ruby>でおいしい<ruby>証拠<rt>しょうこ</rt></ruby>です。' },
+            { id: 27, emoji: '🍓', name: 'いちご', rarity: 'common', trivia: 'いちごの<ruby>赤<rt>あか</rt></ruby>い<ruby>部分<rt>ぶぶん</rt></ruby>は「<ruby>実<rt>み</rt></ruby>ではなく、<ruby>茎<rt>くき</rt></ruby>がふくらんだものです。<ruby>表面<rt>ひょうめん</rt></ruby>にあるツブツブの<ruby>種<rt>たね</rt></ruby>に<ruby>見<rt>み</rt></ruby>えるもの<ruby>一<rt>ひと</rt></ruby>つ<ruby>一<rt>ひと</rt></ruby>つが、<ruby>本当<rt>ほんとう</rt></ruby>の「<ruby>果実<rt>かじつ</rt></ruby>」です。' },
+            { id: 28, emoji: '🍑', name: 'もも', rarity: 'common', trivia: '<ruby>桃<rt>もも</rt></ruby>の<ruby>表面<rt>ひょうめん</rt></ruby>のフワフワしたうぶ<ruby>毛<rt>げ</rt></ruby>は、<ruby>雨<rt>あめ</rt></ruby>などの<ruby>水滴<rt>すいてき</rt></ruby>を<ruby>弾<rt>はじ</rt></ruby>いて<ruby>病気<rt>びょうき</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぎ、<ruby>強<rt>つよ</rt></ruby>い<ruby>日光<rt>にっこう</rt></ruby>から<ruby>実<rt>み</rt></ruby>を<ruby>守<rt>まも</rt></ruby>りながら<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>逃<rt>に</rt></ruby>げるのを<ruby>防<rt>ふせ</rt></ruby>ぐバリアです。' },
+            { id: 29, emoji: '🍍', name: 'パイナップル', rarity: 'common', trivia: 'パイナップルを<ruby>食<rt>た</rt></ruby>べると<ruby>舌<rt>した</rt></ruby>がピリピリするのは、パイナップルに<ruby>含<rt>ふく</rt></ruby>まれる<ruby>特別<rt>とくべつ</rt></ruby>な<ruby>成分<rt>せいぶん</rt></ruby>が、<ruby>舌<rt>した</rt></ruby>の<ruby>表面<rt>ひょうめん</rt></ruby>のタンパク<ruby>質<rt>しつ</rt></ruby>を<ruby>少<rt>すこ</rt></ruby>しだけ<ruby>溶<rt>と</rt></ruby>かしているからです。' },
+            { id: 30, emoji: '🥝', name: 'キウイ', rarity: 'common', trivia: 'キウイフルーツの<ruby>本当<rt>ほんとう</rt></ruby>のふるさとは、ニュージーランドではなく「<ruby>中国<rt>ちゅうごく</rt></ruby>」です。<ruby>中国<rt>ちゅうごく</rt></ruby>のフルーツをニュージーランドで<ruby>美味<rt>おい</rt></ruby>しく<ruby>改良<rt>かいりょう</rt></ruby>したものです。' },
+
+            // 文房具 (6種類)
+            { id: 31, emoji: '✏️', name: 'えんぴつ', rarity: 'common', trivia: '<ruby>鉛筆<rt>えんぴつ</rt></ruby>1<ruby>本<rt>ぽん</rt></ruby>で<ruby>書<rt>か</rt></ruby>ける<ruby>線<rt>せん</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さは<ruby>約<rt>やく</rt></ruby>50キロメートル！フルマラソンよりも<ruby>長<rt>なが</rt></ruby>い<ruby>距離<rt>きょり</rt></ruby>を<ruby>書<rt>か</rt></ruby>き<ruby>続<rt>つづ</rt></ruby>けられます。' },
+            { id: 32, emoji: '🧽', name: 'けしごむ', rarity: 'common', trivia: '<ruby>昔<rt>むかし</rt></ruby>は<ruby>消<rt>け</rt></ruby>しゴムの<ruby>代<rt>か</rt></ruby>わりに「パン」を<ruby>使<rt>つか</rt></ruby>って<ruby>字<rt>じ</rt></ruby>を<ruby>消<rt>け</rt></ruby>していました！<ruby>絵<rt>え</rt></ruby>を<ruby>描<rt>か</rt></ruby>く<ruby>人<rt>ひと</rt></ruby>は<ruby>今<rt>いま</rt></ruby>でもパンを<ruby>使<rt>つか</rt></ruby>うことがあります。' },
+            { id: 33, emoji: '📏', name: 'じょうぎ', rarity: 'common', trivia: '<ruby>線<rt>せん</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>くものは「<ruby>定規<rt>じょうぎ</rt></ruby>」、<ruby>長<rt>なが</rt></ruby>さを<ruby>測<rt>はか</rt></ruby>るものは「ものさし」と<ruby>呼<rt>よ</rt></ruby>びます。<ruby>実<rt>じつ</rt></ruby>は<ruby>役割<rt>やくわり</rt></ruby>が<ruby>少<rt>すこ</rt></ruby>し<ruby>違<rt>ちが</rt></ruby>うんです！' },
+            { id: 34, emoji: '✂️', name: 'はさみ', rarity: 'common', trivia: 'ハサミは<ruby>今<rt>いま</rt></ruby>から3000<ruby>年<rt>ねん</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>も<ruby>昔<rt>むかし</rt></ruby>から<ruby>使<rt>つか</rt></ruby>われています。<ruby>大昔<rt>おおむかし</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>も<ruby>今<rt>いま</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じような<ruby>道具<rt>どうぐ</rt></ruby>を<ruby>使<rt>つか</rt></ruby>っていました。' },
+            { id: 35, emoji: '📓', name: 'ひみつのノート', rarity: 'common', trivia: '<ruby>黒<rt>くろ</rt></ruby>い<ruby>表紙<rt>ひょうし</rt></ruby>の<ruby>伝説<rt>でんせつ</rt></ruby>のノートは、ピカソやゴッホといった<ruby>歴史的<rt>れきしてき</rt></ruby>な<ruby>大天才<rt>だいてんさい</rt></ruby>の<ruby>画家<rt>がか</rt></ruby>たちも<ruby>愛用<rt>あいよう</rt></ruby>していました。' },
+            { id: 36, emoji: '✒️', name: 'まんねんひつ', rarity: 'common', trivia: '<ruby>万年筆<rt>まんねんひつ</rt></ruby>は、<ruby>使<rt>つか</rt></ruby>えば<ruby>使<rt>つか</rt></ruby>うほどペン<ruby>先<rt>さき</rt></ruby>が<ruby>削<rt>けず</rt></ruby>れて、<ruby>持<rt>も</rt></ruby>ち<ruby>主<rt>ぬし</rt></ruby>の<ruby>書<rt>か</rt></ruby>き<ruby>方<rt>かた</rt></ruby>に<ruby>合<rt>あ</rt></ruby>った「<ruby>世界<rt>せかい</rt></ruby>に<ruby>一<rt>ひと</rt></ruby>つだけのペン」に<ruby>育<rt>そだ</rt></ruby>ちます。' },
+
+            // 冒険グッズ (6種類)
+            { id: 37, emoji: '🔦', name: 'かいちゅうでんとう', rarity: 'common', trivia: '<ruby>今<rt>いま</rt></ruby>のライトで<ruby>使<rt>つか</rt></ruby>われるLEDの<ruby>光<rt>ひかり</rt></ruby>には、<ruby>虫<rt>むし</rt></ruby>が<ruby>寄<rt>よ</rt></ruby>ってきにくいという<ruby>不思議<rt>ふしぎ</rt></ruby>な<ruby>特徴<rt>とくちょう</rt></ruby>があります。キャンプでも<ruby>安心<rt>あんしん</rt></ruby>！' },
+            { id: 38, emoji: '🔍', name: 'むしめがね', rarity: 'common', trivia: '<ruby>虫眼鏡<rt>むしめがね</rt></ruby>で<ruby>太陽<rt>たいよう</rt></ruby>の<ruby>光<rt>ひかり</rt></ruby>を<ruby>一点<rt>いってん</rt></ruby>に<ruby>集<rt>あつ</rt></ruby>めると、<ruby>紙<rt>かみ</rt></ruby>を<ruby>焦<rt>こ</rt></ruby>がして<ruby>火<rt>ひ</rt></ruby>を<ruby>起<rt>お</rt></ruby>こすほどのものすごいパワーがうまれます。' },
+            { id: 39, emoji: '🧭', name: 'ほういじしゃく', rarity: 'common', trivia: '<ruby>地球<rt>ちきゅう</rt></ruby>そのものが「<ruby>巨大<rt>きょだい</rt></ruby>な<ruby>磁石<rt>じしゃく</rt></ruby>」になっているため、コンパスの<ruby>針<rt>はり</rt></ruby>はいつでも<ruby>見<rt>み</rt></ruby>えないパワーに<ruby>引<rt>ひ</rt></ruby>っ<ruby>張<rt>ぱ</rt></ruby>られて<ruby>北<rt>きた</rt></ruby>を<ruby>向<rt>む</rt></ruby>きます。' },
+            { id: 40, emoji: '📻', name: 'トランシーバー', rarity: 'common', trivia: 'トランシーバーから<ruby>出<rt>で</rt></ruby>る<ruby>電波<rt>でんぱ</rt></ruby>は<ruby>光<rt>ひかり</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じスピード。１<ruby>秒間<rt>びょうかん</rt></ruby>で<ruby>地球<rt>ちきゅう</rt></ruby>を７<ruby>周半<rt>しゅうはん</rt></ruby>もできる<ruby>速<rt>はや</rt></ruby>さで<ruby>飛<rt>と</rt></ruby>んでいきます！' },
+            { id: 41, emoji: '💧', name: 'すいとう', rarity: 'common', trivia: '<ruby>水筒<rt>すいとう</rt></ruby>の<ruby>壁<rt>かべ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>は「<ruby>真空<rt>しんくう</rt></ruby>といって<ruby>空気<rt>くうき</rt></ruby>がありません。<ruby>空気<rt>くうき</rt></ruby>がないと<ruby>熱<rt>ねつ</rt></ruby>が<ruby>逃<rt>に</rt></ruby>げないので、ずっと<ruby>冷<rt>つめ</rt></ruby>たいままです！' },
+            { id: 42, emoji: '🗺️', name: 'たからのちず', rarity: 'common', trivia: '<ruby>海<rt>うみ</rt></ruby>の<ruby>底<rt>そこ</rt></ruby>には、<ruby>昔<rt>むかし</rt></ruby>の<ruby>海賊船<rt>かいぞくせん</rt></ruby>が<ruby>落<rt>お</rt></ruby>とした<ruby>本物<rt>ほんもの</rt></ruby>の<ruby>宝<rt>たから</rt></ruby>の<ruby>地図<rt>ちず</rt></ruby>や<ruby>金貨<rt>きんか</rt></ruby>が、<ruby>今<rt>いま</rt></ruby>でもまだたくさん<ruby>眠<rt>ねむ</rt></ruby>っていると<ruby>言<rt>い</rt></ruby>われています。' },
+
+            // 宇宙と未来 (6種類)
+            { id: 43, emoji: '🚀', name: 'ロケット', rarity: 'common', trivia: '<ruby>地球<rt>ちきゅう</rt></ruby>の<ruby>重力<rt>じゅうりょく</rt></ruby>を<ruby>振<rt>ふ</rt></ruby>り<ruby>切<rt>き</rt></ruby>って<ruby>宇宙<rt>うちゅう</rt></ruby>に<ruby>行<rt>い</rt></ruby>くため、ロケットは「１<ruby>秒<rt>びょう</rt></ruby>で11キロメートル」<ruby>進<rt>すす</rt></ruby>む、とんでもないスピードで<ruby>飛<rt>と</rt></ruby>びます。' },
+            { id: 44, emoji: '🛰️', name: 'じんこうえいせい', rarity: 'common', trivia: 'スマホの<ruby>地図<rt>ちず</rt></ruby>で<ruby>自分<rt>じぶん</rt></ruby>のいる<ruby>場所<rt>ばしょ</rt></ruby>がわかるのは、はるか<ruby>宇宙<rt>うちゅう</rt></ruby>を<ruby>飛<rt>と</rt></ruby>んでいる<ruby>人工衛星<rt>じんこうえいせい</rt></ruby>と<ruby>通信<rt>つうしん</rt></ruby>して<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>計算<rt>けいさん</rt></ruby>しているからです。' },
+            { id: 45, emoji: '👨‍🚀', name: 'うちゅうひこうし', rarity: 'common', trivia: '<ruby>宇宙飛行士<rt>うちゅうひこうし</rt></ruby>が<ruby>着<rt>き</rt></ruby>ている「<ruby>宇宙服<rt>うちゅうふく</rt></ruby>」は、<ruby>命<rt>いのち</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るすごい<ruby>機械<rt>きかい</rt></ruby>がたくさん<ruby>詰<rt>つ</rt></ruby>まっていて、<ruby>一着<rt>いっちゃく</rt></ruby>なんと<ruby>約<rt>やく</rt></ruby>10<ruby>億円<rt>おくえん</rt></ruby>もします！' },
+            { id: 46, emoji: '👾', name: 'うちゅうじん', rarity: 'common', trivia: '<ruby>宇宙<rt>うちゅう</rt></ruby>はあまりにも<ruby>広<rt>ひろ</rt></ruby>いため、<ruby>地球<rt>ちきゅう</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じような<ruby>環境<rt>かんきょう</rt></ruby>の<ruby>星<rt>ほし</rt></ruby>が<ruby>数<rt>かぞ</rt></ruby>え<ruby>切<rt>き</rt></ruby>れないほどあり、<ruby>宇宙人<rt>うちゅうじん</rt></ruby>はきっといると<ruby>考<rt>かんが</rt></ruby>えられています。' },
+            { id: 47, emoji: '🛸', name: 'ユーフォー', rarity: 'common', trivia: 'ユーフォー（UFO）は「<ruby>未確認飛行物体<rt>みかくにんひこうぶったい</rt></ruby>」の<ruby>略<rt>りゃく</rt></ruby>。<ruby>宇宙人<rt>うちゅうじん</rt></ruby>の<ruby>乗<rt>の</rt></ruby>り<ruby>物<rt>もの</rt></ruby>だけでなく、<ruby>正体<rt>しょうたい</rt></ruby><ruby>不明<rt>ふめい</rt></ruby>の<ruby>飛<rt>と</rt></ruby>び<ruby>物<rt>もの</rt></ruby>は<ruby>全<rt>すべ</rt></ruby>てUFOと<ruby>呼<rt>よ</rt></ruby>ばれます。' },
+            { id: 48, emoji: '🌠', name: 'ながれぼし', rarity: 'common', trivia: '<ruby>大<rt>おお</rt></ruby>きく<ruby>光<rt>ひかり</rt></ruby>って<ruby>見<rt>み</rt></ruby>える<ruby>流<rt>なが</rt></ruby>れ<ruby>星<rt>ぼし</rt></ruby>の<ruby>正体<rt>しょうたい</rt></ruby>は、<ruby>実<rt>じつ</rt></ruby>は「<ruby>数<rt>すう</rt></ruby>ミリメートルの<ruby>小<rt>ちい</rt></ruby>さな<ruby>宇宙<rt>うちゅう</rt></ruby>のチリ」が<ruby>燃<rt>も</rt></ruby>え<ruby>尽<rt>つ</rt></ruby>きるときの<ruby>光<rt>ひかり</rt></ruby>なんです。' },
+
+            // ウルトラレア - ワンダフルガール (1種類)
+            { id: 49, image: 'images/sr_sticker.png', name: 'ワンダフルガール', rarity: 'secret', trivia: '✨ <ruby>楽<rt>たの</rt></ruby>しいことだけを<ruby>考<rt>かんが</rt></ruby>えよう！ ✨' },
+
+            // ウルトラレア - 宝石ドラゴンシリーズ (12種類)
+            { id: 50, image: 'images/jewel_dragon1.jpg', name: 'ガーネット・ドラゴン', rarity: 'ur', trivia: '<ruby>1月<rt>いちがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>柘榴石<rt>ざくろいし</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るドラゴン。<ruby>中世<rt>ちゅうせい</rt></ruby>の<ruby>騎士<rt>きし</rt></ruby>が<ruby>友愛<rt>ゆうあい</rt></ruby>のために<ruby>持<rt>も</rt></ruby>ち、<ruby>不変<rt>ふへん</rt></ruby>の<ruby>愛<rt>あい</rt></ruby>を<ruby>誓<rt>ちか</rt></ruby>ったといわれる<ruby>宝石<rt>ほうせき</rt></ruby>です。' },
+            { id: 51, image: 'images/jewel_dragon2.jpg', name: 'アメシスト・ドラゴン', rarity: 'ur', trivia: '<ruby>2月<rt>にがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>紫水晶<rt>むらさきすいしょう</rt></ruby>をまとうドラゴン。<ruby>高貴<rt>こうき</rt></ruby>な<ruby>紫<rt>むらさき</rt></ruby>は<ruby>冷静<rt>れいせい</rt></ruby>さの<ruby>象徴<rt>しょうちょう</rt></ruby>。お<ruby>酒<rt>さけ</rt></ruby>に<ruby>酔<rt>よ</rt></ruby>わない<ruby>魔除<rt>まよ</rt></ruby>けとして<ruby>貴族<rt>きぞく</rt></ruby>に<ruby>愛<rt>あい</rt></ruby>されました。' },
+            { id: 52, image: 'images/jewel_dragon3.jpg', name: 'アクアマリン・ドラゴン', rarity: 'ur', trivia: '<ruby>3月<rt>さんがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>藍玉<rt>らんぎょく</rt></ruby>を<ruby>司<rt>つかさど</rt></ruby>るドラゴン。<ruby>海<rt>うみ</rt></ruby>の<ruby>精<rt>せい</rt></ruby>の<ruby>宝物<rt>たからもの</rt></ruby>という<ruby>伝説<rt>でんせつ</rt></ruby>があり、<ruby>航海<rt>こうかい</rt></ruby>の<ruby>安全<rt>あんぜん</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る<ruby>力<rt>ちから</rt></ruby>があります。' },
+            { id: 53, image: 'images/jewel_dragon4.jpg', name: 'ダイヤモンド・ドラゴン', rarity: 'ur', trivia: '<ruby>4月<rt>しがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>金剛石<rt>こんごうせき</rt></ruby>の<ruby>王様<rt>おうさま</rt></ruby>。<ruby>地上最強<rt>ちじょうさいきょう</rt></ruby>の<ruby>硬<rt>かた</rt></ruby>さを<ruby>誇<rt>ほこ</rt></ruby>り、<ruby>何<rt>なに</rt></ruby>ものにも<ruby>屈<rt>くっ</rt></ruby>しない<ruby>強<rt>つよ</rt></ruby>さと<ruby>永遠<rt>えいえん</rt></ruby>の<ruby>絆<rt>きずな</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>します。' },
+            { id: 54, image: 'images/jewel_dragon5.jpg', name: 'エメラルド・ドラゴン', rarity: 'ur', trivia: '<ruby>5月<rt>ごがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>翠玉<rt>すいぎょく</rt></ruby>に<ruby>宿<rt>やど</rt></ruby>るドラゴン。<ruby>愛<rt>あい</rt></ruby>と<ruby>生命力<rt>せいめいりょく</rt></ruby>の<ruby>象徴<rt>しょうちょう</rt></ruby>で、<ruby>瞳<rt>ひとみ</rt></ruby>を<ruby>休<rt>やす</rt></ruby>ませて<ruby>未来<rt>みらい</rt></ruby>を<ruby>見通<rt>みとお</rt></ruby>す<ruby>力<rt>ちから</rt></ruby>を<ruby>授<rt>さず</rt></ruby>けてくれます。' },
+            { id: 55, image: 'images/jewel_dragon6.jpg', name: 'パール・ドラゴン', rarity: 'ur', trivia: '<ruby>6月<rt>ろくがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>真珠<rt>しんじゅ</rt></ruby>から<ruby>生<rt>う</rt></ruby>まれたドラゴン。「<ruby>月<rt>つき</rt></ruby>のしずく」とも<ruby>呼<rt>よ</rt></ruby>ばれ、<ruby>健康<rt>けんこう</rt></ruby>や<ruby>長寿<rt>ちょうじゅ</rt></ruby>を<ruby>願<rt>ねが</rt></ruby>うお<ruby>守<rt>まも</rt></ruby>りとして<ruby>大切<rt>たいせつ</rt></ruby>にされています。' },
+            { id: 56, image: 'images/jewel_dragon7.jpg', name: 'ルビー・ドラゴン', rarity: 'ur', trivia: '<ruby>7月<rt>しちがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>紅玉<rt>こうぎょく</rt></ruby>の剣を<ruby>持<rt>も</rt></ruby>つドラゴン。<ruby>太陽<rt>たいよう</rt></ruby>のような<ruby>情熱<rt>じょうねつ</rt></ruby>と<ruby>勝利<rt>しょうり</rt></ruby>の<ruby>石<rt>いし</rt></ruby>で、<ruby>右腕<rt>みぎうで</rt></ruby>に<ruby>宿<rt>やど</rt></ruby>すと<ruby>災<rt>わざわ</rt></ruby>いから<ruby>身<rt>み</rt></ruby>を<ruby>守<rt>まも</rt></ruby>ります。' },
+            { id: 57, image: 'images/jewel_dragon8.jpg', name: 'ペリドット・ドラゴン', rarity: 'ur', trivia: '<ruby>8月<rt>はちがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>橄欖石<rt>かんらんせき</rt></ruby>を<ruby>背負<rt>せお</rt></ruby>うドラゴン。「<ruby>太陽<rt>たいよう</rt></ruby>の<ruby>石<rt>いし</rt></ruby>」とされ、<ruby>夜<rt>よる</rt></ruby>の<ruby>暗闇<rt>くらやみ</rt></ruby>を<ruby>払<rt>はら</rt></ruby>いポジティブな<ruby>心<rt>こころ</rt></ruby>を<ruby>育<rt>はぐく</rt></ruby>みます。' },
+            { id: 58, image: 'images/jewel_dragon9.jpg', name: 'サファイア・ドラゴン', rarity: 'ur', trivia: '<ruby>9月<rt>くがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>青玉<rt>せいぎょく</rt></ruby>の盾を持つドラゴン。<ruby>天空<rt>てんくう</rt></ruby>のように<ruby>広<rt>ひろ</rt></ruby>い<ruby>慈愛<rt>じあい</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>を持ち、<ruby>誠実<rt>せいじつ</rt></ruby>さと<ruby>賢明<rt>けんめい</rt></ruby>さを<ruby>教<rt>おし</rt></ruby>えてくれます。' },
+            { id: 59, image: 'images/jewel_dragon10.jpg', name: 'オパール・ドラゴン', rarity: 'ur', trivia: '<ruby>10月<rt>じゅうがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>蛋白石<rt>たんぱくいし</rt></ruby>の翼を持つドラゴン。<ruby>虹色<rt>にじいろ</rt></ruby>に<ruby>輝<rt>かがや</rt></ruby>く「<ruby>希望<rt>きぼう</rt></ruby>の<ruby>石<rt>いし</rt></ruby>」で、<ruby>変化<rt>へんか</rt></ruby>を<ruby>楽<rt>たの</rt></ruby>しむ<ruby>勇気<rt>ゆうき</rt></ruby>を<ruby>与<rt>あた</rt></ruby>えます。' },
+            { id: 60, image: 'images/jewel_dragon11.jpg', name: 'トパーズ・ドラゴン', rarity: 'ur', trivia: '<ruby>11月<rt>じゅういちがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>黄玉<rt>おうぎょく</rt></ruby>の光を放つドラゴン。<ruby>成功<rt>せいこう</rt></ruby>へと導く<ruby>石<rt>いし</rt></ruby>で、<ruby>探究心<rt>たんきゅうしん</rt></ruby>を高め、大きなチャンスを引き寄せる力があります。' },
+            { id: 61, image: 'images/jewel_dragon12.jpg', name: 'ラピスラズリ・ドラゴン', rarity: 'ur', trivia: '<ruby>12月<rt>じゅうにがつ</rt></ruby>の<ruby>誕生石<rt>たんじょうせき</rt></ruby>、<ruby>瑠璃<rt>るり</rt></ruby>の卵を抱くドラゴン。<ruby>星空<rt>ほしぞら</rt></ruby>のような<ruby>幸運<rt>こううん</rt></ruby>の石で、<ruby>鋭<rt>するど</rt></ruby>い<ruby>直感力<rt>ちょっかんりょく</rt></ruby>と<ruby>知恵<rt>ちえ</rt></ruby>を<ruby>授<rt>さず</rt></ruby>けてくれます。' },
+
+            // 教具マン (8種類)
+            { id: 62, image: 'images/kyouguman1.jpg', name: 'エンピツザムライ', rarity: 'sr', trivia: '<ruby>芯<rt>しん</rt></ruby>の<ruby>強<rt>つよ</rt></ruby>い<ruby>心<rt>こころ</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ<ruby>筆記具<rt>ひっきぐ</rt></ruby>の<ruby>武士<rt>ぶし</rt></ruby>。<ruby>芯<rt>しん</rt></ruby>の<ruby>硬<rt>かた</rt></ruby>さは<ruby>１８段階<rt>じゅうはちだんかい</rt></ruby>もあり、Ｈは「<ruby>硬<rt>かた</rt></ruby>い」、Ｂは「<ruby>黒<rt>くろ</rt></ruby>い」という<ruby>名前<rt>なまえ</rt></ruby>の<ruby>由来<rt>ゆらい</rt></ruby>を<ruby>誇<rt>ほこ</rt></ruby>りにしています。' },
+            { id: 63, image: 'images/kyouguman2.jpg', name: 'チョークナイト', rarity: 'rare', trivia: '<ruby>黒板<rt>こくばん</rt></ruby>を<ruby>自在<rt>じざい</rt></ruby>に<ruby>駆<rt>か</rt></ruby>け<ruby>巡<rt>めぐ</rt></ruby>る<ruby>騎士<rt>きし</rt></ruby>。<ruby>貝殻<rt>かいがら</rt></ruby>などを<ruby>再利用<rt>さいりよう</rt></ruby>したカルシウムからできており、<ruby>折<rt>お</rt></ruby>れてもまた<ruby>生<rt>う</rt></ruby>まれ<ruby>変<rt>か</rt></ruby>わる、<ruby>教育<rt>きょういく</rt></ruby>への<ruby>情熱<rt>じょうねつ</rt></ruby>の<ruby>塊<rt>かたまり</rt></ruby>。' },
+            { id: 64, image: 'images/kyouguman3.jpg', name: '黒板消しクリーナー', rarity: 'rare', trivia: '<ruby>粉<rt>こな</rt></ruby>を<ruby>吸<rt>す</rt></ruby>い<ruby>込<rt>こ</rt></ruby>むパワフルな<ruby>吸引機<rt>きゅういんき</rt></ruby>。<ruby>教室<rt>きょうしつ</rt></ruby>の<ruby>粉<rt>こな</rt></ruby>が<ruby>舞<rt>ま</rt></ruby>うのを<ruby>防<rt>ふせ</rt></ruby>ぎ、みんなの<ruby>健康<rt>けんこう</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るために<ruby>開発<rt>かいはつ</rt></ruby>されました。<ruby>強<rt>つよ</rt></ruby>い<ruby>吸引力<rt>きゅういんりょく</rt></ruby>で、<ruby>悪<rt>わる</rt></ruby>い<ruby>空気<rt>くうき</rt></ruby>もまるごと<ruby>飲<rt>の</rt></ruby>み<ruby>込<rt>こ</rt></ruby>みます。' },
+            { id: 65, image: 'images/kyouguman4.jpg', name: '定規ナイト', rarity: 'rare', trivia: '<ruby>正確<rt>せいかく</rt></ruby>な<ruby>直線<rt>ちょくせん</rt></ruby>で<ruby>悪<rt>あく</rt></ruby>を<ruby>断<rt>た</rt></ruby>つ<ruby>騎士<rt>きし</rt></ruby>。<ruby>目盛<rt>めも</rt></ruby>りが<ruby>階段<rt>かいだん</rt></ruby>のような<ruby>形<rt>かたち</rt></ruby>（ユニバーサルデザイン）をしていると、パッと<ruby>見<rt>み</rt></ruby>ただけで<ruby>長<rt>なが</rt></ruby>さを<ruby>読<rt>よ</rt></ruby>み<ruby>間違<rt>まちが</rt></ruby>えにくくなるという<ruby>秘密<rt>ひみつ</rt></ruby>があります。' },
+            { id: 66, image: 'images/kyouguman5.jpg', name: 'はさみマン', rarity: 'rare', trivia: '<ruby>二振<rt>ふたふ</rt></ruby>りの<ruby>刃<rt>やいば</rt></ruby>で<ruby>何<rt>なん</rt></ruby>でも<ruby>切<rt>き</rt></ruby>り<ruby>裂<rt>さ</rt></ruby>く<ruby>双剣士<rt>そうけんし</rt></ruby>。<ruby>古代<rt>こだい</rt></ruby>ローマで<ruby>広<rt>ひろ</rt></ruby>まった「<ruby>交差式<rt>こうさしき</rt></ruby>」の<ruby>形<rt>かたち</rt></ruby>をしています。<ruby>二<rt>ふた</rt></ruby>つの<ruby>刃<rt>やいば</rt></ruby>が<ruby>力<rt>ちから</rt></ruby>を<ruby>合<rt>あ</rt></ruby>わせて<ruby>切<rt>き</rt></ruby>る、<ruby>協力<rt>きょうりょく</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>を<ruby>持<rt>も</rt></ruby>った<ruby>教具<rt>きょうぐ</rt></ruby>マンです。' },
+            { id: 67, image: 'images/kyouguman6.jpg', name: 'スティックノリマン', rarity: 'rare', trivia: 'ピッとはって<ruby>剥<rt>は</rt></ruby>がれない、<ruby>接着<rt>せっちゃく</rt></ruby>の<ruby>達人<rt>たつじん</rt></ruby>。ドイツの<ruby>研究員<rt>けんきゅういん</rt></ruby>が、<ruby>女性<rt>じょせい</rt></ruby>が<ruby>使<rt>つか</rt></ruby>う「<ruby>口紅<rt>くちべに</rt></ruby>」をヒントに、<ruby>世界<rt>せかい</rt></ruby>で<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>開発<rt>かいはつ</rt></ruby>したといわれている、スマートな<ruby>戦士<rt>せんし</rt></ruby>です。' },
+            { id: 68, image: 'images/kyouguman7.jpg', name: '消しゴムパラディン', rarity: 'sr', trivia: 'ミスを<ruby>吸<rt>す</rt></ruby>い<ruby>取<rt>と</rt></ruby>り、<ruby>平和<rt>へいわ</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る<ruby>聖騎士<rt>せいきし</rt></ruby>。<ruby>紙<rt>かみ</rt></ruby>のケースの<ruby>角<rt>かど</rt></ruby>がＵ<ruby>字<rt>じ</rt></ruby>に<ruby>切<rt>き</rt></ruby>られているのは、<ruby>強<rt>つよ</rt></ruby>い<ruby>力<rt>ちから</rt></ruby>で<ruby>使<rt>つか</rt></ruby>っても<ruby>消<rt>け</rt></ruby>しゴム<ruby>本体<rt>ほんたい</rt></ruby>が<ruby>折<rt>お</rt></ruby>れないようにするための、<ruby>優<rt>やさ</rt></ruby>しい<ruby>工夫<rt>くふう</rt></ruby>なのです。' },
+            { id: 69, image: 'images/kyouguman8.jpg', name: 'ノートツインズウィザード', rarity: 'ur', trivia: '<ruby>学<rt>まな</rt></ruby>びの<ruby>記録<rt>きろく</rt></ruby>を<ruby>司<rt>つかさど</rt></ruby>る<ruby>双子<rt>ふたご</rt></ruby>の<ruby>魔導士<rt>まどうし</rt></ruby>。ノートの「<ruby>余白<rt>よはく</rt></ruby>」は、もともとネズミにノートの<ruby>端<rt>はし</rt></ruby>をかじられても、<ruby>大事<rt>だいじ</rt></ruby>な<ruby>中身<rt>なかみ</rt></ruby>を<ruby>守<rt>まも</rt></ruby>れるように<ruby>作<rt>つく</rt></ruby>られたのが<ruby>始<rt>はじ</rt></ruby>まりなのだとか。' },
+
+            // 教室の守り神 (7種類)
+            { id: 70, image: 'images/heya1.jpg', name: '体育館の魔神', rarity: 'sr', trivia: '<ruby>体育館<rt>たいいくかん</rt></ruby>の<ruby>語源<rt>ごげん</rt></ruby>はギリシャ<ruby>語<rt>ご</rt></ruby>で「<ruby>裸<rt>はだか</rt></ruby>で<ruby>運動<rt>うんどう</rt></ruby>する<ruby>場所<rt>ばしょ</rt></ruby>」。<ruby>願<rt>ねが</rt></ruby>いではなく<ruby>体力<rt>たいりょく</rt></ruby>を<ruby>授<rt>さず</rt></ruby>ける、パワフルで<ruby>元気<rt>げんき</rt></ruby>な<ruby>体育館<rt>たいいくかん</rt></ruby>の<ruby>主<rt>あるじ</rt></ruby>です。<br><br><ruby>靴<rt>くつ</rt></ruby>をしっかり<ruby>履<rt>は</rt></ruby>いて、<ruby>準備運動<rt>じゅんびうんどう</rt></ruby>を<ruby>忘<rt>わす</rt></ruby>れずに。<ruby>魔神様<rt>まじんさま</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に、<ruby>力<rt>ちから</rt></ruby>いっぱい<ruby>体<rt>からだ</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かしましょう。' },
+            { id: 71, image: 'images/heya2.jpg', name: '理科室の妖精', rarity: 'sr', trivia: '<ruby>理科室<rt>りかしつ</rt></ruby>の<ruby>妖精<rt>ようせい</rt></ruby>。フラスコの<ruby>形<rt>かたち</rt></ruby>は、<ruby>激<rt>はげ</rt></ruby>しく<ruby>振<rt>ふ</rt></ruby>っても<ruby>中身<rt>なかみ</rt></ruby>がこぼれないための<ruby>知恵<rt>ちえ</rt></ruby>。<ruby>白衣<rt>はくい</rt></ruby>をなびかせ、ミクロの<ruby>世界<rt>せかい</rt></ruby>の<ruby>不思議<rt>ふしぎ</rt></ruby>を<ruby>教<rt>おそ</rt></ruby>えてくれる<ruby>案内人<rt>あんないにん</rt></ruby>です。<br><br><ruby>先生<rt>せんせい</rt></ruby>の<ruby>言<rt>い</rt></ruby>うことをよく<ruby>聞<rt>き</rt></ruby>いて、<ruby>実験道具<rt>じっけんどうぐ</rt></ruby>は<ruby>丁寧<rt>ていねい</rt></ruby>に<ruby>扱<rt>あつか</rt></ruby>いましょう。<ruby>不思議<rt>ふしぎ</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけたら、よく<ruby>観察<rt>かんさつ</rt></ruby>してみてね。' },
+            { id: 72, image: 'images/heya3.jpg', name: '音楽室の女神', rarity: 'sr', trivia: '<ruby>音楽室<rt>おんがくしつ</rt></ruby>の<ruby>女神<rt>めがみ</rt></ruby>。ピアノの<ruby>正式名称<rt>せいしきめいしょう</rt></ruby>は「<ruby>弱<rt>よわ</rt></ruby>くも<ruby>強<rt>つよ</rt></ruby>くも<ruby>弾<rt>ひ</rt></ruby>ける<ruby>鍵盤楽器<rt>けんばんがっき</rt></ruby>」という<ruby>意味<rt>いみ</rt></ruby>。<ruby>美<rt>うつく</rt></ruby>しい<ruby>旋律<rt>せんりつ</rt></ruby>で、みんなの<ruby>心<rt>こころ</rt></ruby>を<ruby>豊<rt>ゆた</rt></ruby>かにしてくれます。<br><br><ruby>楽器<rt>がっき</rt></ruby>は<ruby>優<rt>やさ</rt></ruby>しく<ruby>触<rt>さわ</rt></ruby>りましょう。<ruby>女神様<rt>めがみさま</rt></ruby>がうっとりするような、<ruby>素敵<rt>すてき</rt></ruby>な<ruby>音色<rt>ねいろ</rt></ruby>を<ruby>教室<rt>きょうしつ</rt></ruby>に<ruby>響<rt>ひび</rt></ruby>かせてみてね。' },
+            { id: 73, image: 'images/heya4.jpg', name: '図工室の守り神', rarity: 'sr', trivia: '<ruby>図工室<rt>ずこうしつ</rt></ruby>の<ruby>守<rt>まも</rt></ruby>り<ruby>神<rt>がみ</rt></ruby>。パレットの<ruby>穴<rt>あな</rt></ruby>は、<ruby>長時間<rt>ちょうじかん</rt></ruby>でも<ruby>安定<rt>あんてい</rt></ruby>して<ruby>持<rt>も</rt></ruby>つための<ruby>工夫<rt>くふう</rt></ruby>。<ruby>九<rt>ここの</rt></ruby>つの<ruby>道具<rt>どうぐ</rt></ruby>を<ruby>自在<rt>じざい</rt></ruby>に<ruby>操<rt>あやつ</rt></ruby>り、どんなアイデアもカタチにする<ruby>創造<rt>そうぞう</rt></ruby>の<ruby>狐<rt>きつね</rt></ruby>です。<br><br><ruby>刃物<rt>はもの</rt></ruby>を<ruby>使<rt>つか</rt></ruby>うときは<ruby>全集中<rt>ぜんしゅうちゅう</rt></ruby>で。<ruby>使<rt>つか</rt></ruby>い<ruby>終<rt>お</rt></ruby>わったら「ありがとう」の<ruby>気持<rt>きも</rt></ruby>ちを<ruby>込<rt>こ</rt></ruby>めて、きれいに<ruby>片付<rt>かたづ</rt></ruby>けをしましょう。' },
+            { id: 74, image: 'images/heya5.jpg', name: '給食室の精', rarity: 'sr', trivia: '<ruby>日本<rt>にほん</rt></ruby>の<ruby>給食<rt>きゅうしょく</rt></ruby>は、<ruby>困<rt>こま</rt></ruby>っている<ruby>子<rt>こ</rt></ruby>を<ruby>助<rt>たす</rt></ruby>けるために<ruby>山形県<rt>やまがたけん</rt></ruby>で<ruby>始<rt>はじ</rt></ruby>まりました。<ruby>魔法<rt>まほう</rt></ruby>の<ruby>味付<rt>あじつ</rt></ruby>けで、みんなを<ruby>笑顔<rt>えがお</rt></ruby>と<ruby>栄養<rt>えいよう</rt></ruby>で<ruby>満<rt>み</rt></ruby>たします。<br><br><ruby>手洗<rt>てあら</rt></ruby>いをしっかりして、<ruby>感謝<rt>かんしゃ</rt></ruby>して<ruby>残<rt>のこ</rt></ruby>さず<ruby>食<rt>た</rt></ruby>べましょう。<ruby>精霊<rt>せいれい</rt></ruby>が<ruby>作<rt>つく</rt></ruby>った<ruby>栄養<rt>えいよう</rt></ruby>が、<ruby>君<rt>きみ</rt></ruby>の<ruby>力<rt>ちから</rt></ruby>になります。' },
+            { id: 75, image: 'images/heya6.jpg', name: '教室のこびと', rarity: 'sr', trivia: '<ruby>六角形<rt>ろっかっけい</rt></ruby>の<ruby>鉛筆<rt>えんぴつ</rt></ruby>は、<ruby>机<rt>つくえ</rt></ruby>からころがり<ruby>落<rt>お</rt></ruby>ちにくいように<ruby>設計<rt>せっけい</rt></ruby>されています。<ruby>小<rt>ちい</rt></ruby>さな<ruby>体<rt>からだ</rt></ruby>で<ruby>一生懸命<rt>いっしょうけんめい</rt></ruby>、みんなの<ruby>学<rt>まな</rt></ruby>びを<ruby>応援<rt>おうえん</rt></ruby>しています。<br><br><ruby>机<rt>つくえ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>をきれいに<ruby>整理<rt>せいり</rt></ruby>すると、こびとたちが<ruby>応援<rt>おうえん</rt></ruby>しやすくなります。<ruby>鉛筆<rt>えんぴつ</rt></ruby>は<ruby>最後<rt>さいご</rt></ruby>まで<ruby>大切<rt>たいせつ</rt></ruby>に<ruby>使<rt>つか</rt></ruby>い<ruby>切<rt>き</rt></ruby>ろうね。' },
+            { id: 76, image: 'images/heya7.jpg', name: '運動場の鬼', rarity: 'ur', trivia: '<ruby>鬼<rt>おに</rt></ruby>ごっこは<ruby>元々<rt>もともと</rt></ruby>、<ruby>見<rt>み</rt></ruby>えない「<ruby>災<rt>わざわ</rt></ruby>い」を<ruby>捕<rt>つか</rt></ruby>まえる<ruby>儀式<rt>ぎしき</rt></ruby>だったという<ruby>説<rt>せつ</rt></ruby>があります。よく<ruby>遊<rt>あそ</rt></ruby>び、よく<ruby>走<rt>はし</rt></ruby>る、パワフルな<ruby>運動場<rt>うんどうじょう</rt></ruby>のヒロインです。<br><br><ruby>外<rt>そと</rt></ruby>から<ruby>帰<rt>かえ</rt></ruby>ったら、うがい・<ruby>手洗<rt>てあら</rt></ruby>いを。<ruby>鬼<rt>おに</rt></ruby>ごっこをするときは、お<ruby>友達<rt>ともだち</rt></ruby>を<ruby>突<rt>つ</rt></ruby>き<ruby>飛<rt>と</rt></ruby>ばさないように<ruby>仲良<rt>なかよ</rt></ruby>く<ruby>遊<rt>あそ</rt></ruby>ぼう！' },
+
+            // シークレットレア (学年別テーマ)
+            { id: 82, image: 'images/gakunen1.jpg', name: '入学おめでとう', rarity: 'secret', trivia: '<ruby>背負<rt>せお</rt></ruby>ったばかりのランドセルには、<ruby>新<rt>あたら</rt></ruby>しい<ruby>冒険<rt>ぼうけん</rt></ruby>がぎっしり。<ruby>桜<rt>さくら</rt></ruby>の<ruby>下<rt>した</rt></ruby>で<ruby>出会<rt>であ</rt></ruby>う<ruby>友達<rt>ともだち</rt></ruby>や<ruby>不思議<rt>ふしぎ</rt></ruby>が、<ruby>君<rt>きみ</rt></ruby>を<ruby>待<rt>ま</rt></ruby>っているよ。ドキドキを<ruby>勇気<rt>ゆうき</rt></ruby>に<ruby>変<rt>かえ</rt></ruby>えて、<ruby>楽<rt>たの</rt></ruby>しく<ruby>学校<rt>がっこう</rt></ruby>へ<ruby>通<rt>かよ</rt></ruby>おうね！' },
+            { id: 77, image: 'images/gakunen2.jpg', name: 'かけ算九九', rarity: 'secret', trivia: '<ruby>二<rt>に</rt></ruby>い<ruby>一<rt>いち</rt></ruby>が<ruby>二<rt>に</rt></ruby>！<ruby>教室<rt>きょうしつ</rt></ruby>に<ruby>響<rt>ひび</rt></ruby>く<ruby>元気<rt>げんき</rt></ruby>な<ruby>声<rt>こえ</rt></ruby>。<ruby>魔法<rt>まほう</rt></ruby>の<ruby>呪文<rt>じゅもん</rt></ruby>のように<ruby>数字<rt>すうじ</rt></ruby>を<ruby>唱<rt>とな</rt></ruby>えれば、<ruby>計算<rt>けいさん</rt></ruby>がもっと<ruby>楽<rt>たの</rt></ruby>しくなるよ。<ruby>全段<rt>ぜんだん</rt></ruby>マスターした<ruby>君<rt>きみ</rt></ruby>の<ruby>努力<rt>どりょく</rt></ruby>は、<ruby>一生<rt>いっしょう</rt></ruby>の<ruby>宝物<rt>たからもの</rt></ruby>になるはずだ！' },
+            { id: 78, image: 'images/gakunen3.jpg', name: 'お店見学', rarity: 'secret', trivia: '<ruby>街<rt>まち</rt></ruby>の<ruby>元気<rt>げんき</rt></ruby>が<ruby>集<rt>あつ</rt></ruby>まるお<ruby>店<rt>みせ</rt></ruby>。<ruby>並<rt>なら</rt></ruby>んだ<ruby>品物<rt>しなもの</rt></ruby>や<ruby>働<rt>はたら</rt></ruby>く<ruby>人<rt>ひと</rt></ruby>の<ruby>笑顔<rt>えがお</rt></ruby>には、たくさんの<ruby>秘密<rt>ひみつ</rt></ruby>が<ruby>隠<rt>かく</rt></ruby>されているよ。<ruby>自分<rt>じぶん</rt></ruby>の<ruby>目<rt>め</rt></ruby>で<ruby>発見<rt>はっけん</rt></ruby>した<ruby>驚<rt>おどろ</rt></ruby>きを、<ruby>大切<rt>たいせつ</rt></ruby>なノートにぎゅっと<ruby>書<rt>か</rt></ruby>き<ruby>留<rt>と</rt></ruby>めよう！' },
+            { id: 79, image: 'images/gakunen4.jpg', name: '伝統舞踊', rarity: 'secret', trivia: '<ruby>波<rt>なみ</rt></ruby>を<ruby>蹴立<rt>けた</rt></ruby>て、<ruby>網<rt>あみ</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>く<ruby>力強<rt>ちからづよ</rt></ruby>い<ruby>舞<rt>まい</rt></ruby>。<ruby>響<rt>ひび</rt></ruby>き<ruby>渡<rt>わた</rt></ruby>る<ruby>掛<rt>か</rt></ruby>け<ruby>声<rt>ごえ</rt></ruby>に、みんなの<ruby>心<rt>こころ</rt></ruby>が一つに<ruby>重<rt>かさ</rt></ruby>なる。<ruby>受<rt>う</rt></ruby>け<ruby>継<rt>つ</rt></ruby>がれる<ruby>伝統<rt>でんとう</rt></ruby>を<ruby>背負<rt>せお</rt></ruby>い、<ruby>明日<rt>あした</rt></ruby>へ<ruby>向<rt>む</rt></ruby>かってどっこいしょ！' },
+            { id: 80, image: 'images/gakunen5.jpg', name: '野外活動', rarity: 'secret', trivia: '<ruby>燃<rt>も</rt></ruby>える<ruby>炎<rt>ほのお</rt></ruby>を<ruby>囲<rt>かこ</rt></ruby>んで、<ruby>仲間<rt>なかま</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>作<rt>つく</rt></ruby>ったご<ruby>飯<rt>はん</rt></ruby>の<ruby>味<rt>あじ</rt></ruby>は<ruby>一生<rt>いっしょう</rt></ruby>の<ruby>宝物<rt>たからもの</rt></ruby>。<ruby>大自然<rt>だいしぜん</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>学<rt>まな</rt></ruby>んだ<ruby>協力<rt>きょうりょく</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>は、<ruby>君<rt>きみ</rt></ruby>を<ruby>強<rt>つよ</rt></ruby>くする。みんなで<ruby>力<rt>ちから</rt></ruby>を<ruby>合<rt>あ</rt></ruby>わせ、<ruby>未来<rt>みらい</rt></ruby>の<ruby>種<rt>たね</rt></ruby>を<ruby>育<rt>そだ</rt></ruby>てよう。' },
+            { id: 81, image: 'images/gakunen6.jpg', name: '未来へはばたけ', rarity: 'secret', trivia: '<ruby>僕<rt>ぼく</rt></ruby>らが<ruby>守<rt>まも</rt></ruby>った<ruby>校舎<rt>こうしゃ</rt></ruby>を<ruby>旅立<rt>たびだ</rt></ruby>つ<ruby>君<rt>きみ</rt></ruby>へ。<ruby>六年間<rt>ろくねんかん</rt></ruby>の<ruby>思<rt>おも</rt></ruby>い<ruby>出<rt>で</rt></ruby>を<ruby>翼<rt>つばさ</rt></ruby>に<ruby>変<rt>か</rt></ruby>え、<ruby>光<rt>ひかり</rt></ruby>あふれる<ruby>未来<rt>みらい</rt></ruby>へ<ruby>羽<rt>は</rt></ruby>ばたこう。<ruby>自分<rt>じぶん</rt></ruby>を<ruby>信<rt>しん</rt></ruby>じる<ruby>勇気<rt>ゆうき</rt></ruby>が、まだ<ruby>見<rt>み</rt></ruby>ぬ<ruby>世界<rt>せかい</rt></ruby>への<ruby>扉<rt>とびら</rt></ruby>を<ruby>開<rt>あ</rt></ruby>くよ。' },
+
+            // いきもの・恐竜シリーズ (16種類)
+            { id: 83, image: 'images/ikimono1.jpg', name: '<ruby>百獣<rt>ひゃくじゅう</rt></ruby>の<ruby>王<rt>おう</rt></ruby> ライオン', rarity: 'sr', trivia: '<ruby>百獣<rt>ひゃくじゅう</rt></ruby>の<ruby>王<rt>おう</rt></ruby> ライオン' },
+            { id: 84, image: 'images/ikimono2.jpg', name: '<ruby>竹林<rt>ちくりん</rt></ruby>の<ruby>遊<rt>あそ</rt></ruby>び<ruby>人<rt>にん</rt></ruby> ジャイアントパンダ', rarity: 'rare', trivia: '<ruby>静<rt>しず</rt></ruby>かな<ruby>竹林<rt>ちくりん</rt></ruby>で<ruby>一日中<rt>いちにちじゅう</rt></ruby><ruby>大好<rt>だいす</rt></ruby>きな<ruby>竹<rt>たけ</rt></ruby>をむしゃむしゃ。<ruby>のんびり<rt>　　　　</rt></ruby><ruby>屋<rt>や</rt></ruby>に<ruby>見<rt>み</rt></ruby>えるけれど、<ruby>実<rt>じつ</rt></ruby>は<ruby>木登<rt>きのぼ</rt></ruby>りが<ruby>得意<rt>とくい</rt></ruby>な<ruby>力持<rt>ちからも</rt></ruby>ち。' },
+            { id: 85, image: 'images/ikimono3.jpg', name: '<ruby>巨大<rt>きょだい</rt></ruby>な<ruby>賢者<rt>けんじゃ</rt></ruby> ゾウ', rarity: 'rare', trivia: '<ruby>大<rt>おお</rt></ruby>きな<ruby>耳<rt>みみ</rt></ruby>で<ruby>風<rt>かぜ</rt></ruby>を<ruby>感<rt>かん</rt></ruby>じ、<ruby>長<rt>なが</rt></ruby>い<ruby>鼻<rt>はな</rt></ruby>で<ruby>仲間<rt>なかま</rt></ruby>と<ruby>語<rt>かた</rt></ruby>らう。<ruby>厳<rt>きび</rt></ruby>しい<ruby>乾燥地帯<rt>かんそうちたい</rt></ruby>を<ruby>生<rt>い</rt></ruby>き<ruby>抜<rt>ぬ</rt></ruby>く<ruby>知恵<rt>ちえ</rt></ruby>を<ruby>持<rt>も</rt></ruby>った、<ruby>優<rt>やさ</rt></ruby>しき<ruby>巨大<rt>きょだい</rt></ruby>な<ruby>賢者<rt>けんじゃ</rt></ruby>。' },
+            { id: 86, image: 'images/ikimono4.jpg', name: '<ruby>氷海<rt>ひょうかい</rt></ruby>の<ruby>王者<rt>おうじゃ</rt></ruby> ホッキョクグマ', rarity: 'rare', trivia: '<ruby>氷海<rt>ひょうかい</rt></ruby>の<ruby>王者<rt>おうじゃ</rt></ruby> ホッキョクグマ' },
+            { id: 87, image: 'images/ikimono5.jpg', name: '<ruby>海<rt>うみ</rt></ruby>の<ruby>王者<rt>おうじゃ</rt></ruby> シャチ', rarity: 'sr', trivia: '<ruby>優<rt>すぐ</rt></ruby>れた<ruby>知能<rt>ちのう</rt></ruby>と<ruby>高<rt>たか</rt></ruby>い<ruby>身体能力<rt>しんたいのうりょく</rt></ruby>を<ruby>併<rt>あわ</rt></ruby>せ<ruby>持<rt>も</rt></ruby>つ、<ruby>海<rt>うみ</rt></ruby>の<ruby>食物連鎖<rt>しょくもつれんさ</rt></ruby>の<ruby>頂点<rt>ちょうてん</rt></ruby>。<ruby>家族<rt>かぞく</rt></ruby>との<ruby>絆<rt>きずな</rt></ruby>を<ruby>大切<rt>たいせつ</rt></ruby>にする、<ruby>美<rt>うつく</rt></ruby>しくも<ruby>鋭<rt>するど</rt></ruby>い<ruby>海<rt>うみ</rt></ruby>のハンター。' },
+            { id: 88, image: 'images/ikimono6.jpg', name: '<ruby>氷<rt>こおり</rt></ruby>の<ruby>国<rt>くに</rt></ruby>の<ruby>王子<rt>おうじ</rt></ruby> エンペラーペンギン', rarity: 'rare', trivia: 'マイナス40<ruby>度<rt>ど</rt></ruby>の<ruby>極寒<rt>ごっかん</rt></ruby>に<ruby>耐<rt>た</rt></ruby>え、<ruby>卵<rt>たまご</rt></ruby>を<ruby>守<rt>まも</rt></ruby>り<ruby>抜<rt>ぬ</rt></ruby>く<ruby>強<rt>つよ</rt></ruby>き<ruby>父<rt>ちち</rt></ruby>。<ruby>群<rt>む</rt></ruby>れと<ruby>協力<rt>きょうりょく</rt></ruby>して<ruby>厳<rt>きび</rt></ruby>しい<ruby>冬<rt>ふゆ</rt></ruby>を<ruby>越<rt>こ</rt></ruby>える、<ruby>氷<rt>こおり</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さな<ruby>英雄<rt>えいゆう</rt></ruby>。' },
+            { id: 89, image: 'images/ikimono7.jpg', name: '<ruby>深海<rt>しんかい</rt></ruby>の<ruby>牙<rt>きば</rt></ruby> ホオジロザメ', rarity: 'rare', trivia: '<ruby>獲物<rt>えもの</rt></ruby>のわずかな<ruby>動<rt>うご</rt></ruby>きも<ruby>逃<rt>のが</rt></ruby>さない<ruby>鋭<rt>するど</rt></ruby>い<ruby>感覚<rt>かんかく</rt></ruby>と、<ruby>幾重<rt>いくえ</rt></ruby>にも<ruby>並<rt>なら</rt></ruby>ぶ<ruby>鋭<rt>するど</rt></ruby>い<ruby>歯<rt>は</rt></ruby>。<ruby>海<rt>うみ</rt></ruby>の<ruby>恐怖<rt>きょうふ</rt></ruby>と<ruby>敬意<rt>けいい</rt></ruby>を<ruby>一身<rt>いっしん</rt></ruby>に<ruby>受<rt>う</rt></ruby>ける<ruby>伝説<rt>でんせつ</rt></ruby>の<ruby>魚<rt>さかな</rt></ruby>。' },
+            { id: 90, image: 'images/ikimono8.jpg', name: '<ruby>空<rt>そら</rt></ruby>の<ruby>開拓者<rt>かいたくしゃ</rt></ruby> ハクトウワシ', rarity: 'rare', trivia: '<ruby>白<rt>しろ</rt></ruby>い<ruby>頭<rt>あたま</rt></ruby>と<ruby>鋭<rt>するど</rt></ruby>いくちばしを<ruby>持<rt>も</rt></ruby>つ、<ruby>自由<rt>じゆう</rt></ruby>の<ruby>象徴<rt>しょうちょう</rt></ruby>。<ruby>高<rt>たか</rt></ruby>い<ruby>空<rt>そら</rt></ruby>から<ruby>獲物<rt>えもの</rt></ruby>を<ruby>狙<rt>ねら</rt></ruby>い、<ruby>風<rt>かぜ</rt></ruby>を<ruby>操<rt>あやつ</rt></ruby>って<ruby>大空<rt>おおぞら</rt></ruby>を<ruby>滑空<rt>かっくう</rt></ruby>する<ruby>空<rt>そら</rt></ruby>の<ruby>覇者<rt>はしゃ</rt></ruby>。' },
+            { id: 91, image: 'images/ikimono9.jpg', name: '<ruby>森<rt>もり</rt></ruby>の<ruby>知恵者<rt>ちえしゃ</rt></ruby> キツネ', rarity: 'rare', trivia: '<ruby>落<rt>お</rt></ruby>ち<ruby>葉<rt>ば</rt></ruby>の<ruby>舞<rt>ま</rt></ruby>う<ruby>森<rt>もり</rt></ruby>を<ruby>駆<rt>か</rt></ruby>け<ruby>抜<rt>ぬ</rt></ruby>け、<ruby>賢<rt>かしこ</rt></ruby>い<ruby>頭脳<rt>ずのう</rt></ruby>でピンチを<ruby>切<rt>き</rt></ruby>り<ruby>抜<rt>ぬ</rt></ruby>ける. ふさふさの<ruby>尻尾<rt>しっぽ</rt></ruby>と<ruby>愛<rt>あい</rt></ruby>くるしい<ruby>瞳<rt>ひとみ</rt></ruby>に、<ruby>誰<rt>だれ</rt></ruby>もが<ruby>心<rt>こころ</rt></ruby>を<ruby>奪<rt>うば</rt></ruby>われる。' },
+            { id: 92, image: 'images/ikimono10.jpg', name: '<ruby>恐竜王<rt>きょうりゅうおう</rt></ruby> ティラノサウルス', rarity: 'sr', trivia: '<ruby>太古<rt>たいこ</rt></ruby>の<ruby>地球<rt>ちきゅう</rt></ruby>を<ruby>支配<rt>しはい</rt></ruby>した<ruby>史上最強<rt>しじょうさいきょう</rt></ruby>の<ruby>肉食恐竜<rt>にくしょくきょうりゅう</rt></ruby>。<ruby>強靭<rt>きょうじん</rt></ruby>な<ruby>顎<rt>あご</rt></ruby>と<ruby>鋭<rt>するど</rt></ruby>い<ruby>牙<rt>きば</rt></ruby>は、あらゆる<ruby>獲物<rt>えもの</rt></ruby>を<ruby>圧倒<rt>あっとう</rt></ruby>する<ruby>力<rt>ちから</rt></ruby>を<ruby>持<rt>も</rt></ruby>っている。' },
+            { id: 93, image: 'images/ikimono11.jpg', name: '<ruby>三本<rt>さんぼん</rt></ruby>の<ruby>角<rt>つの</rt></ruby> トリケラトプス', rarity: 'rare', trivia: '<ruby>巨大<rt>きょだい</rt></ruby>な<ruby>角<rt>つの</rt></ruby>と<ruby>盾<rt>たて</rt></ruby>のような<ruby>襟飾<rt>えりかざ</rt></ruby>りを<ruby>持<rt>も</rt></ruby>つ、<ruby>草食恐竜界<rt>そうしょくきょうりゅうかい</rt></ruby>の<ruby>戦士<rt>せんし</rt></ruby>。<ruby>仲間<rt>なかま</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るために、<ruby>獰猛<rt>どうもう</rt></ruby>な<ruby>肉食恐竜<rt>にくしょくきょうりゅう</rt></ruby>にも<ruby>勇敢<rt>ゆうかん</rt></ruby>に<ruby>立<rt>た</rt></ruby>ち<ruby>向<rt>む</rt></ruby>かう。' },
+            { id: 94, image: 'images/ikimono12.jpg', name: '<ruby>超弩級<rt>ちょうどきゅう</rt></ruby>の<ruby>首<rt>くび</rt></ruby> ブラキオサウルス', rarity: 'rare', trivia: 'ビルのように<ruby>高<rt>たか</rt></ruby>い<ruby>場所<rt>ばしょ</rt></ruby>にある<ruby>葉<rt>は</rt></ruby>を<ruby>食<rt>た</rt></ruby>べる、<ruby>古代<rt>こだい</rt></ruby>の<ruby>巨人<rt>きょじん</rt></ruby>。<ruby>一歩踏<rt>いっぽふ</rt></ruby>み<ruby>出<rt>だ</rt></ruby>すごとに<ruby>地響<rt>じひび</rt></ruby>きが<ruby>鳴<rt>な</rt></ruby>る、<ruby>圧倒的<rt>あっとうてき</rt></ruby>なスケールの<ruby>持<rt>も</rt></ruby>ち<ruby>主<rt>ぬし</rt></ruby>。' },
+            { id: 95, image: 'images/ikimono13.jpg', name: '<ruby>天空<rt>てんくう</rt></ruby>の<ruby>翼竜<rt>よくりゅう</rt></ruby> プテラノドン', rarity: 'rare', trivia: '<ruby>翼<rt>つばさ</rt></ruby>を<ruby>広<rt>ひろ</rt></ruby>げて<ruby>恐竜時代<rt>きょうりゅうじだい</rt></ruby>の<ruby>空<rt>そら</rt></ruby>を<ruby>優雅<rt>ゆうが</rt></ruby>に<ruby>舞<rt>まい</rt></ruby>う。<ruby>海<rt>うみ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>を<ruby>滑空<rt>かっくう</rt></ruby>し、<ruby>鋭<rt>するど</rt></ruby>いくちばしで<ruby>魚<rt>さかな</rt></ruby>を<ruby>捕<rt>と</rt></ruby>らえる<ruby>空<rt>そら</rt></ruby>のハンター。' },
+            { id: 96, image: 'images/ikimono14.jpg', name: '<ruby>太古<rt>たいこ</rt></ruby>の<ruby>海龍<rt>かいりゅう</rt></ruby> モササウルス', rarity: 'rare', trivia: '<ruby>巨大<rt>きょだい</rt></ruby>な<ruby>体<rt>からだ</rt></ruby>と<ruby>強力<rt>きょうりょく</rt></ruby>な<ruby>顎<rt>あご</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ、<ruby>太古<rt>たいこ</rt></ruby>の<ruby>海<rt>うみ</rt></ruby>を<ruby>震<rt>ふる</rt></ruby>え上がらせた<ruby>最強<rt>さいきょう</rt></ruby>の<ruby>水生爬虫類<rt>すいせいはちゅうるい</rt></ruby>。アンモナイトも<ruby>砕<rt>くだ</rt></ruby>くその<ruby>力<rt>ちから</rt></ruby>は<ruby>無敵<rt>むてき</rt></ruby>だ。' },
+            { id: 97, image: 'images/ikimono15.jpg', name: '<ruby>氷河期<rt>ひょうがき</rt></ruby>の<ruby>主<rt>ぬし</rt></ruby> ケナガマンモス', rarity: 'sr', trivia: '<ruby>長<rt>なが</rt></ruby>い<ruby>毛<rt>け</rt></ruby>に<ruby>覆<rt>おお</rt></ruby>われ、<ruby>巨大<rt>きょだい</rt></ruby>な<ruby>牙<rt>きば</rt></ruby>を<ruby>誇<rt>ほこ</rt></ruby>る<ruby>氷河期<rt>ひょうがき</rt></ruby>の<ruby>巨人<rt>きょじん</rt></ruby>。<ruby>厳<rt>きび</rt></ruby>しい<ruby>寒<rt>さむ</rt></ruby>さを<ruby>乗<rt>の</rt></ruby>り<ruby>越<rt>こ</rt></ruby>え、<ruby>雪深<rt>ゆきぶか</rt></ruby>い<ruby>大地<rt>だいち</rt></ruby>を<ruby>堂々<rt>どうどう</rt></ruby>と<ruby>歩<rt>あゆ</rt></ruby>み<ruby>続<rt>つづ</rt></ruby>けた。' },
+            { id: 98, image: 'images/ikimono16.jpg', name: '<ruby>伝説<rt>でんせつ</rt></ruby>の<ruby>標本<rt>ひょうほん</rt></ruby> ティラノサウルス（スー）', rarity: 'ur', trivia: 'スーは<ruby>史上最<rt>しじょうもっと</rt></ruby>も<ruby>完全<rt>かんぜん</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>発見<rt>はっけん</rt></ruby>されたティラノサウルスの<ruby>骨格標本<rt>こっかくひょうほん</rt></ruby>だよ。<ruby>全長約<rt>ぜんちょうやく</rt></ruby>13メートルもあり、<ruby>骨<rt>ほね</rt></ruby>には<ruby>生<rt>い</rt></ruby>きていた<ruby>頃<rt>ころ</rt></ruby>の<ruby>怪我<rt>けが</rt></ruby>や<ruby>病気<rt>びょうき</rt></ruby>の<ruby>跡<rt>あと</rt></ruby>まで<ruby>残<rt>のこ</rt></ruby>されている、<ruby>恐竜研究<rt>きょうりゅうけんきゅう</rt></ruby>の<ruby>宝庫<rt>ほうこ</rt></ruby>なんだ。' },
+            { id: 99, image: 'images/ikimono17.jpg', name: '<ruby>日本発<rt>にほんはつ</rt></ruby>の<ruby>海龍<rt>かいりゅう</rt></ruby> フタバスズキリュウ', rarity: 'ur', trivia: 'フタバスズキリュウは1968<ruby>年<rt>ねん</rt></ruby>に<ruby>福島県<rt>ふくしまけん</rt></ruby>で<ruby>当時高校生<rt>とうじこうこうせい</rt></ruby>が<ruby>発見<rt>はっけん</rt></ruby>した<ruby>日本<rt>にほん</rt></ruby>を<ruby>代表<rt>だいひょう</rt></ruby>する<ruby>首長竜<rt>くびながりゅう</rt></ruby>だよ。<ruby>名前<rt>なまえ</rt></ruby>に<ruby>発見者<rt>はっけんしゃ</rt></ruby>の<ruby>姓<rt>せい</rt></ruby>が<ruby>入<rt>はい</rt></ruby>っている<ruby>珍<rt>めずら</rt></ruby>しい<ruby>例<rt>れい</rt></ruby>で、<ruby>恐竜<rt>きょうりゅう</rt></ruby>ではなくトカゲに<ruby>近<rt>ちか</rt></ruby>い<ruby>水生爬虫類<rt>すいせいはちゅうるい</rt></ruby>の<ruby>仲間<rt>なかま</rt></ruby>なんだ。' },
+        ];
+
+        const gacha = {
+            points: 0,
+            collection: {},
+            debugMode: false,
+            srPityCounter: 0,  // SR天井カウンター (10回で確定)
+            urPityCounter: 0,  // UR天井カウンター (30回で確定)
+            secretPityCounter: 0, // シークレット天井カウンター (100回で確定)
+            currentSort: 'id', // Default sort order
+            pickupMode: 'none',
+
+            init() {
+                this.loadData();
+                this.updateDisplay();
+                this.renderCollection();
+
+                // Update birthday bonus button visibility
+                this.updateBirthdayBonusButton();
+
+                // Award birthday bonus dragon on first visit (auto-claim removed, now manual)
+                // this.checkAndAwardBirthdayBonus();
+            },
+
+            checkAndAwardBirthdayBonus() {
+                // Check if birthday bonus has already been awarded
+                const bonusAwarded = localStorage.getItem('birthdayBonusAwarded');
+
+                if (!bonusAwarded) {
+                    // Get user's birthday
+                    const userBirthday = localStorage.getItem('userBirthday');
+
+                    if (userBirthday) {
+                        const birthdayData = JSON.parse(userBirthday);
+                        const birthMonth = parseInt(birthdayData.month);
+
+                        // Map birth month to jewel dragon ID (50-61)
+                        // January (1) = ID 50, February (2) = ID 51, ..., December (12) = ID 61
+                        const dragonId = 49 + birthMonth;
+
+                        // Find the dragon sticker
+                        const dragonSticker = STICKERS.find(s => s.id === dragonId);
+
+                        if (dragonSticker) {
+                            // Add dragon to collection
+                            if (!this.collection[dragonId]) {
+                                this.collection[dragonId] = 0;
+                            }
+                            this.collection[dragonId]++;
+
+                            // Save data
+                            this.saveData();
+                            this.updateDisplay();
+                            this.renderCollection();
+
+                            // Mark bonus as awarded
+                            localStorage.setItem('birthdayBonusAwarded', 'true');
+
+                            // Show special welcome message
+                            setTimeout(() => {
+                                this.showBirthdayBonusModal(dragonSticker);
+                            }, 500);
+                        }
+                    }
+                }
+            },
+
+            showBirthdayBonusModal(sticker) {
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.9);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 10000;
+                    animation: fadeIn 0.3s ease;
+                `;
+
+                const content = document.createElement('div');
+                content.style.cssText = `
+                    background: linear-gradient(135deg, #667eea, #764ba2);
+                    padding: 40px;
+                    border-radius: 20px;
+                    text-align: center;
+                    max-width: 500px;
+                    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+                    animation: bounceIn 0.5s ease;
+                `;
+
+                content.innerHTML = `
+                    <h2 style="color: white; font-size: 2rem; margin-bottom: 20px;">🎉 初回登録ボーナス！ 🎉</h2>
+                    <div style="color: #FFD700; font-size: 1.3rem; margin-bottom: 20px; font-weight: bold;">
+                        あなたの誕生月のドラゴンをプレゼント！
+                    </div>
+                    <div style="background: white; padding: 30px; border-radius: 15px; margin: 20px 0;">
+                        ${sticker.image ? `<img src="${sticker.image}" style="max-width: 250px; max-height: 250px; object-fit: contain;">` : `<div style="font-size: 8rem;">${sticker.emoji}</div>`}
+                        <div style="font-size: 1.8rem; font-weight: bold; color: #667eea; margin-top: 15px;">${sticker.name}</div>
+                        <div style="margin-top: 15px; color: #666; font-size: 1rem; line-height: 1.6;">${sticker.trivia}</div>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" style="
+                        background: linear-gradient(135deg, #FFD700, #FFA500);
+                        color: white;
+                        border: none;
+                        padding: 15px 40px;
+                        font-size: 1.2rem;
+                        font-weight: bold;
+                        border-radius: 10px;
+                        cursor: pointer;
+                        box-shadow: 0 5px 15px rgba(255, 165, 0, 0.4);
+                    ">ありがとう！</button>
+                `;
+
+                modal.appendChild(content);
+                document.body.appendChild(modal);
+
+                // Add animations
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes fadeIn {
+                        from { opacity: 0; }
+                        to { opacity: 1; }
+                    }
+                    @keyframes bounceIn {
+                        0% { transform: scale(0.3); opacity: 0; }
+                        50% { transform: scale(1.05); }
+                        70% { transform: scale(0.9); }
+                        100% { transform: scale(1); opacity: 1; }
+                    }
+                `;
+                document.head.appendChild(style);
+            },
+
+            claimBirthdayBonus() {
+                // Check if already claimed
+                const bonusAwarded = localStorage.getItem('birthdayBonusAwarded');
+
+                if (bonusAwarded) {
+                    alert('🎁 誕生日ボーナスは既に受け取り済みです！\nコレクションをチェックしてみてね✨');
+                    return;
+                }
+
+                // Get user's birthday
+                const userBirthday = localStorage.getItem('userBirthday');
+
+                if (!userBirthday) {
+                    alert('⚠️ まず、問題選択画面で誕生日を設定してください！');
+                    return;
+                }
+
+                const birthdayData = JSON.parse(userBirthday);
+                const birthMonth = parseInt(birthdayData.month);
+
+                // Map birth month to jewel dragon ID (50-61)
+                const dragonId = 49 + birthMonth;
+
+                // Find the dragon sticker
+                const dragonSticker = STICKERS.find(s => s.id === dragonId);
+
+                if (dragonSticker) {
+                    // Add dragon to collection
+                    if (!this.collection[dragonId]) {
+                        this.collection[dragonId] = 0;
+                    }
+                    this.collection[dragonId]++;
+
+                    // Save data
+                    this.saveData();
+                    this.updateDisplay();
+                    this.renderCollection();
+
+                    // Mark bonus as awarded
+                    localStorage.setItem('birthdayBonusAwarded', 'true');
+
+                    // Update button visibility
+                    this.updateBirthdayBonusButton();
+
+                    // Show special welcome message
+                    this.showBirthdayBonusModal(dragonSticker);
+                }
+            },
+
+            updateBirthdayBonusButton() {
+                const button = document.getElementById('birthday-bonus-btn');
+                const bonusAwarded = localStorage.getItem('birthdayBonusAwarded');
+
+                if (button) {
+                    if (bonusAwarded) {
+                        button.style.display = 'none';
+                    } else {
+                        button.style.display = 'inline-block';
+                    }
+                }
+            },
+
+            activateDebugMode() {
+                const code = prompt('デバッグコードを入力してください：');
+
+                if (code === 'debug' || code === 'unlimited' || code === 'admin') {
+                    this.debugMode = true;
+                    document.getElementById('debug-indicator').style.display = 'block';
+                    this.showMessage('🔧 デバッグモードが有効になりました！ジュエル無限です！', 'success');
+                    this.updateDisplay();
+                } else if (code === 'list') {
+                    this.showStickerList();
+                } else if (code) {
+                    this.showMessage('❌ コードが違います', 'error');
+                }
+            },
+
+            toggleTrivia(id) {
+                const page1 = document.getElementById(`trivia-page-1-${id}`);
+                const page2 = document.getElementById(`trivia-page-2-${id}`);
+
+                if (page1 && page2) {
+                    if (page1.style.display !== 'none') {
+                        page1.style.display = 'none';
+                        page2.style.display = 'block';
+                    } else {
+                        page1.style.display = 'block';
+                        page2.style.display = 'none';
+                    }
+                }
+            },
+
+            showStickerList() {
+                // Group stickers by rarity
+                const grouped = {
+                    secret: [],
+                    ur: [],
+                    sr: [],
+                    rare: [],
+                    common: []
+                };
+
+                STICKERS.forEach(sticker => {
+                    grouped[sticker.rarity].push(sticker);
+                });
+
+                // Build HTML for modal
+                let html = '<div style="max-height: 70vh; overflow-y: auto;">';
+
+                // Secret stickers
+                if (grouped.secret.length > 0) {
+                    html += '<h3 style="background: linear-gradient(90deg, #FFD700, #000, #FFD700); -webkit-background-clip: text; color: transparent; border-bottom: 2px solid #000; padding-bottom: 10px;">🤫 シークレットレア (Secret) - ' + grouped.secret.length + '種類</h3>';
+                    html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-bottom: 20px;">';
+                    grouped.secret.forEach(s => {
+                        let triviaHtml = '';
+                        if (s.trivia && s.trivia.includes('<br><br>')) {
+                            const parts = s.trivia.split('<br><br>');
+                            triviaHtml = `
+                        <div id="trivia-page-1-${s.id}">
+                            ${parts[0]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">つづき ➡️</button>
+                            </div>
+                        </div>
+                        <div id="trivia-page-2-${s.id}" style="display: none;">
+                            ${parts[1]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">⬅️ もどる</button>
+                            </div>
+                        </div>
+                    `;
+                        } else {
+                            triviaHtml = s.trivia;
+                        }
+                        html += `<div style="background: linear-gradient(135deg, #000000, #434343); border: 1px solid #FFD700; padding: 15px; border-radius: 10px; color: #FFD700; font-size: 0.9rem; box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);">
+                <div style="font-weight: bold; font-size: 1.1rem; margin-bottom: 8px;">${s.id}. ${s.name}</div>
+                <div style="font-size: 0.75rem; opacity: 0.8; margin-bottom: 8px; color: #FFEB3B;">レアリティ: SECRET</div>
+                <div style="font-size: 0.8rem; opacity: 0.9; margin-bottom: 8px;">${s.image ? `<img src="${s.image}" style="max-width: 80px; max-height: 80px; object-fit: contain; display: block; margin: 0 auto; filter: drop-shadow(0 0 5px gold);">` : s.emoji}</div>
+                <div style="font-size: 0.75rem; line-height: 1.4; opacity: 0.95; background: rgba(255,255,255,0.1); padding: 8px; border-radius: 5px; color: #EEE;">${triviaHtml}</div>
+            </div>`;
+                    });
+                    html += '</div>';
+                }
+
+                // UR stickers
+                if (grouped.ur.length > 0) {
+                    html += '<h3 style="color: #FFD700; border-bottom: 2px solid #FFD700; padding-bottom: 10px;">🌟 ウルトラレア (UR) - ' + grouped.ur.length + '種類</h3>';
+                    html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-bottom: 20px;">';
+                    grouped.ur.forEach(s => {
+                        let triviaHtml = '';
+                        if (s.trivia && s.trivia.includes('<br><br>')) {
+                            const parts = s.trivia.split('<br><br>');
+                            triviaHtml = `
+                        <div id="trivia-page-1-${s.id}">
+                            ${parts[0]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">つづき ➡️</button>
+                            </div>
+                        </div>
+                        <div id="trivia-page-2-${s.id}" style="display: none;">
+                            ${parts[1]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">⬅️ もどる</button>
+                            </div>
+                        </div>
+                    `;
+                        } else {
+                            triviaHtml = s.trivia;
+                        }
+                        html += `<div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 15px; border-radius: 10px; color: white; font-size: 0.9rem;">
+                <div style="font-weight: bold; font-size: 1.1rem; margin-bottom: 8px;">${s.id}. ${s.name}</div>
+                <div style="font-size: 0.75rem; opacity: 0.8; margin-bottom: 8px; color: #E0E0FF;">レアリティ: UR</div>
+                <div style="font-size: 0.8rem; opacity: 0.9; margin-bottom: 8px;">${s.image ? `<img src="${s.image}" style="max-width: 80px; max-height: 80px; object-fit: contain; display: block; margin: 0 auto;">` : s.emoji}</div>
+                <div style="font-size: 0.75rem; line-height: 1.4; opacity: 0.95; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 5px;">${triviaHtml}</div>
+            </div>`;
+                    });
+                    html += '</div>';
+                }
+
+                // SR stickers
+                if (grouped.sr.length > 0) {
+                    html += '<h3 style="color: #FF69B4; border-bottom: 2px solid #FF69B4; padding-bottom: 10px;">⭐ スーパーレア (SR) - ' + grouped.sr.length + '種類</h3>';
+                    html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-bottom: 20px;">';
+                    grouped.sr.forEach(s => {
+                        let triviaHtml = '';
+                        if (s.trivia && s.trivia.includes('<br><br>')) {
+                            const parts = s.trivia.split('<br><br>');
+                            triviaHtml = `
+                        <div id="trivia-page-1-${s.id}">
+                            ${parts[0]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">つづき ➡️</button>
+                            </div>
+                        </div>
+                        <div id="trivia-page-2-${s.id}" style="display: none;">
+                            ${parts[1]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">⬅️ もどる</button>
+                            </div>
+                        </div>
+                    `;
+                        } else {
+                            triviaHtml = s.trivia;
+                        }
+                        html += `<div style="background: linear-gradient(135deg, #FF6B9D, #FFA07A); padding: 15px; border-radius: 10px; color: white; font-size: 0.9rem;">
+                <div style="font-weight: bold; font-size: 1.1rem; margin-bottom: 8px;">${s.id}. ${s.name}</div>
+                <div style="font-size: 0.75rem; opacity: 0.8; margin-bottom: 8px; color: #FFE0F0;">レアリティ: SR</div>
+                <div style="font-size: 0.8rem; opacity: 0.9; margin-bottom: 8px;">${s.image ? `<img src="${s.image}" style="max-width: 80px; max-height: 80px; object-fit: contain; display: block; margin: 0 auto;">` : s.emoji}</div>
+                <div style="font-size: 0.75rem; line-height: 1.4; opacity: 0.95; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 5px;">${triviaHtml}</div>
+            </div>`;
+                    });
+                    html += '</div>';
+                }
+
+                // Rare stickers
+                if (grouped.rare.length > 0) {
+                    html += '<h3 style="color: #4CAF50; border-bottom: 2px solid #4CAF50; padding-bottom: 10px;">💎 レア (Rare) - ' + grouped.rare.length + '種類</h3>';
+                    html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-bottom: 20px;">';
+                    grouped.rare.forEach(s => {
+                        let triviaHtml = '';
+                        if (s.trivia && s.trivia.includes('<br><br>')) {
+                            const parts = s.trivia.split('<br><br>');
+                            triviaHtml = `
+                        <div id="trivia-page-1-${s.id}">
+                            ${parts[0]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">つづき ➡️</button>
+                            </div>
+                        </div>
+                        <div id="trivia-page-2-${s.id}" style="display: none;">
+                            ${parts[1]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">⬅️ もどる</button>
+                            </div>
+                        </div>
+                    `;
+                        } else {
+                            triviaHtml = s.trivia;
+                        }
+                        html += `<div style="background: linear-gradient(135deg, #4CAF50, #8BC34A); padding: 15px; border-radius: 10px; color: white; font-size: 0.9rem;">
+                <div style="font-weight: bold; font-size: 1.1rem; margin-bottom: 8px;">${s.id}. ${s.name}</div>
+                <div style="font-size: 0.75rem; opacity: 0.8; margin-bottom: 8px; color: #E0FFE0;">レアリティ: Rare</div>
+                <div style="font-size: 0.8rem; opacity: 0.9; margin-bottom: 8px;">${s.image ? `<img src="${s.image}" style="max-width: 80px; max-height: 80px; object-fit: contain; display: block; margin: 0 auto;">` : s.emoji}</div>
+                <div style="font-size: 0.75rem; line-height: 1.4; opacity: 0.95; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 5px;">${triviaHtml}</div>
+            </div>`;
+                    });
+                    html += '</div>';
+                }
+
+                // Common stickers
+                if (grouped.common.length > 0) {
+                    html += '<h3 style="color: #9E9E9E; border-bottom: 2px solid #9E9E9E; padding-bottom: 10px;">✨ コモン (Common) - ' + grouped.common.length + '種類</h3>';
+                    html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-bottom: 20px;">';
+                    grouped.common.forEach(s => {
+                        let triviaHtml = '';
+                        if (s.trivia && s.trivia.includes('<br><br>')) {
+                            const parts = s.trivia.split('<br><br>');
+                            triviaHtml = `
+                        <div id="trivia-page-1-${s.id}">
+                            ${parts[0]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">つづき ➡️</button>
+                            </div>
+                        </div>
+                        <div id="trivia-page-2-${s.id}" style="display: none;">
+                            ${parts[1]}
+                            <div style="text-align: right; margin-top: 5px;">
+                                <button onclick="window.toggleDebugTrivia(${s.id})" style="background: none; border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 15px; padding: 2px 8px; cursor: pointer; font-size: 0.7rem;">⬅️ もどる</button>
+                            </div>
+                        </div>
+                    `;
+                        } else {
+                            triviaHtml = s.trivia;
+                        }
+                        html += `<div style="background: linear-gradient(135deg, #9E9E9E, #BDBDBD); padding: 15px; border-radius: 10px; color: white; font-size: 0.9rem;">
+                <div style="font-weight: bold; font-size: 1.1rem; margin-bottom: 8px;">${s.id}. ${s.name}</div>
+                <div style="font-size: 0.75rem; opacity: 0.8; margin-bottom: 8px; color: #F0F0F0;">レアリティ: Common</div>
+                <div style="font-size: 0.8rem; opacity: 0.9; margin-bottom: 8px;">${s.image ? `<img src="${s.image}" style="max-width: 80px; max-height: 80px; object-fit: contain; display: block; margin: 0 auto;">` : s.emoji}</div>
+                <div style="font-size: 0.75rem; line-height: 1.4; opacity: 0.95; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 5px;">${triviaHtml}</div>
+            </div>`;
+                    });
+                    html += '</div>';
+                }
+
+                html += '</div>';
+
+                // Create modal
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        padding: 20px;
+    `;
+
+                const content = document.createElement('div');
+                content.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        max-width: 1000px;
+        width: 100%;
+        max-height: 90vh;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    `;
+
+                content.innerHTML = `
+        <h2 style="margin-top: 0; color: #333;">📋 実装済みステッカー一覧 (全${STICKERS.length}種類)</h2>
+        ${html}
+        <button onclick="this.parentElement.parentElement.remove()" style="
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        ">閉じる</button>
+    `;
+
+                modal.appendChild(content);
+                document.body.appendChild(modal);
+            },
+
+            loadData() {
+                const savedPoints = localStorage.getItem('gachaPoints');
+                const savedCollection = localStorage.getItem('gachaCollection');
+                const savedSRPity = localStorage.getItem('gachaSRPity');
+                const savedURPity = localStorage.getItem('gachaURPity');
+
+                const savedSecretPity = localStorage.getItem('gachaSecretPity');
+
+                this.points = savedPoints ? parseInt(savedPoints) : 0;
+                this.collection = savedCollection ? JSON.parse(savedCollection) : {};
+                this.srPityCounter = savedSRPity ? parseInt(savedSRPity) : 0;
+                this.urPityCounter = savedURPity ? parseInt(savedURPity) : 0;
+                this.secretPityCounter = savedSecretPity ? parseInt(savedSecretPity) : 0;
+            },
+
+            saveData() {
+                localStorage.setItem('gachaPoints', this.points);
+                localStorage.setItem('gachaCollection', JSON.stringify(this.collection));
+                localStorage.setItem('gachaSRPity', this.srPityCounter);
+                localStorage.setItem('gachaURPity', this.urPityCounter);
+                localStorage.setItem('gachaSecretPity', this.secretPityCounter);
+            },
+
+            getPlainName(name) {
+                return name.replace(/<rt>.*?<\/rt>|<.*?>/g, '');
+            },
+
+            getStickerById(id) {
+                return STICKERS.find(s => s.id === id);
+            },
+
+            getSortedStickers() {
+                const stickers = [...STICKERS];
+                if (this.currentSort === 'rarity_desc') {
+                    const rarityOrder = { secret: 5, ur: 4, sr: 3, rare: 2, common: 1 };
+                    stickers.sort((a, b) => rarityOrder[b.rarity] - rarityOrder[a.rarity] || a.id - b.id);
+                } else if (this.currentSort === 'rarity_asc') {
+                    const rarityOrder = { secret: 5, ur: 4, sr: 3, rare: 2, common: 1 };
+                    stickers.sort((a, b) => rarityOrder[a.rarity] - rarityOrder[b.rarity] || a.id - b.id);
+                }
+                // 'id' sort is default (STICKERS is already sorted by ID)
+                return stickers;
+            },
+
+            updateDisplay() {
+                document.getElementById('points-amount').textContent = this.debugMode ? '∞' : this.points;
+
+                const btn = document.getElementById('gacha-btn');
+                if (this.debugMode || this.points >= 100) {
+                    btn.classList.remove('disabled');
+                } else {
+                    btn.classList.add('disabled');
+                }
+
+                this.updateStats();
+            },
+
+            updateStats() {
+                const uniqueCollected = Object.keys(this.collection).length;
+                const totalStickers = Object.values(this.collection).reduce((sum, count) => sum + count, 0);
+                const collectionRate = Math.round((uniqueCollected / STICKERS.length) * 100);
+
+                document.getElementById('collection-rate').textContent = collectionRate + '%';
+                document.getElementById('collected-count').textContent = uniqueCollected;
+                document.getElementById('master-total-count').textContent = STICKERS.length;
+                document.getElementById('total-stickers').textContent = totalStickers;
+            },
+
+            spin() {
+                if (!this.debugMode && this.points < 100) {
+                    this.showMessage('ジュエルがたりないよ！練習問題をがんばろう！', 'error');
+                    return;
+                }
+
+                // Deduct points (skip in debug mode)
+                if (!this.debugMode) {
+                    this.points -= 100;
+                    this.saveData();
+                    this.updateDisplay();
+                }
+
+                // Disable button during animation
+                const btn = document.getElementById('gacha-btn');
+                btn.style.pointerEvents = 'none';
+
+                // Random sticker selection with rarity
+                const sticker = this.getRandomSticker();
+
+                // Check if Secret or UR and show special animation
+                // User requested to use UR animation for Secret Rare as well
+                if (sticker.rarity === 'secret' || sticker.rarity === 'ur') {
+                    this.showURReveal(sticker, () => {
+                        this.completeSpinAnimation(sticker, btn);
+                    });
+                } else {
+                    this.completeSpinAnimation(sticker, btn);
+                }
+            },
+
+            showURReveal(sticker, callback) {
+                const overlay = document.getElementById('ur-reveal-overlay');
+                const dragonImg = overlay.querySelector('.ur-dragon-img');
+
+                // Update image dynamically
+                if (sticker.image) {
+                    dragonImg.src = sticker.image;
+                    dragonImg.alt = this.getPlainName(sticker.name);
+                    dragonImg.style.display = 'block';
+                } else {
+                    // Hide image if it's an emoji sticker
+                    dragonImg.style.display = 'none';
+                }
+
+                overlay.classList.add('show');
+
+                // Hide after 4.5 seconds (after all animations)
+                setTimeout(() => {
+                    overlay.classList.remove('show');
+                    if (callback) callback();
+                }, 4500);
+            },
+
+            showSecretReveal(sticker, callback) {
+                const overlay = document.getElementById('secret-reveal-overlay');
+                const secretImg = document.getElementById('secret-reveal-img');
+                const secretTitle = document.getElementById('secret-reveal-title');
+
+                // Update image
+                if (sticker.image) {
+                    secretImg.src = sticker.image;
+                    secretImg.alt = sticker.name;
+                    secretImg.style.display = 'block';
+                } else {
+                    secretImg.style.display = 'none';
+                }
+
+                // Update title text if needed
+                secretTitle.textContent = "SECRET RARE!!";
+
+                overlay.classList.add('show');
+
+                // Play a dramatic sound effect if available (future expansion)
+
+                // Hide after longer duration for secret (6 seconds)
+                setTimeout(() => {
+                    overlay.classList.remove('show');
+                    if (callback) callback();
+                }, 6000);
+            },
+
+            completeSpinAnimation(sticker, btn) {
+                // Animation
+                const capsule = document.getElementById('capsule');
+                const preview = document.getElementById('sticker-preview');
+
+                // Hide capsule first
+                capsule.classList.remove('show');
+
+                setTimeout(() => {
+                    // Show new sticker
+                    if (sticker.image) {
+                        preview.innerHTML = `<img src="${sticker.image}" alt="${this.getPlainName(sticker.name)}">`;
+                    } else {
+                        preview.textContent = sticker.emoji;
+                    }
+                    preview.classList.add('spinning');
+                    capsule.classList.add('show');
+
+                    setTimeout(() => {
+                        preview.classList.remove('spinning');
+
+                        // Add to collection
+                        if (!this.collection[sticker.id]) {
+                            this.collection[sticker.id] = 0;
+                        }
+                        this.collection[sticker.id]++;
+
+                        this.saveData();
+                        this.updateDisplay();
+                        this.renderCollection();
+
+                        const isNew = this.collection[sticker.id] === 1;
+                        const message = isNew ?
+                            `🎉 あたらしい！「${sticker.name}」をゲットしたよ！` :
+                            `✨「${sticker.name}」をゲット！(${this.collection[sticker.id]}個目)`;
+                        this.showMessage(message, 'success');
+
+                        btn.style.pointerEvents = 'auto';
+                    }, 1000);
+                }, 300);
+            },
+
+            setPickupMode(mode) {
+                this.pickupMode = mode;
+                const desc = document.getElementById('pickup-description');
+                if (!desc) return;
+
+                let text = '';
+                if (mode === 'none') {
+                    text = '全てのステッカーが同じ確率（まんべんなく）で排出されます！';
+                } else if (mode === 'month') {
+                    text = '現在の月の誕生石ドラゴンが出やすくなっています！';
+                } else if (mode === 'grade1') {
+                    text = '1年生編（動物・入学）が出やすくなっています！';
+                } else if (mode === 'grade2') {
+                    text = '2年生編（乗り物・九九）が出やすくなっています！';
+                } else if (mode === 'grade3') {
+                    text = '3年生編（果物・お店）が出やすくなっています！';
+                } else if (mode === 'grade4') {
+                    text = '4年生編（文房具・伝統）が出やすくなっています！';
+                } else if (mode === 'grade5') {
+                    text = '5年生編（冒険・野外）が出やすくなっています！';
+                } else if (mode === 'grade6') {
+                    text = '6年生編（宇宙・未来）が出やすくなっています！';
+                }
+                desc.textContent = text;
+            },
+
+            getPickupTargets() {
+                const targets = [];
+                // Month mode
+                if (this.pickupMode === 'month') {
+                    const month = new Date().getMonth() + 1;
+                    const id = 49 + month; // 1月=50 ... 12月=61
+                    if (id >= 50 && id <= 61) targets.push(id);
+                }
+                // Grade modes (Switched logic for grade1/2 based on sticker IDs)
+                else if (this.pickupMode.startsWith('grade')) {
+                    const grade = parseInt(this.pickupMode.replace('grade', ''));
+                    let start = 0, end = 0;
+                    // Note: Sticker IDs are grouped: 1-10 (Animals), 11-20 (Vehicles), 21-30 (Fruits), etc.
+                    // User requested grade specific logic. Mapping loosely to existing categories.
+                    // Grade 1: Animals (1-10) - usually simpler words
+                    // Grade 2: Vehicles (11-20)
+                    // Grade 3: Fruits (21-30)
+                    // Grade 4: Stationery (31-36)
+                    // Grade 5: Adventure (37-42)
+                    // Grade 6: Space (43-48)
+
+                    if (grade === 1) { start = 1; end = 10; } // Animals
+                    else if (grade === 2) { start = 11; end = 20; } // Vehicles
+                    else if (grade === 3) { start = 21; end = 30; } // Fruits
+                    else if (grade === 4) { start = 31; end = 36; } // Stationery
+                    else if (grade === 5) { start = 37; end = 42; } // Adventure
+                    else if (grade === 6) { start = 43; end = 48; } // Space
+
+                    if (start > 0) {
+                        for (let i = start; i <= end; i++) targets.push(i);
+                    }
+                }
+                return targets;
+            },
+
+            getRandomSticker() {
+                // Determine if we should increment pity
+                const isGradePickup = this.pickupMode.startsWith('grade');
+
+                // 天井チェック: シークレット (学年ピックアップ100回で確定)
+                if (isGradePickup) {
+                    this.secretPityCounter++;
+
+                    const grade = parseInt(this.pickupMode.replace('grade', ''));
+                    const secretMap = { 1: 82, 2: 77, 3: 78, 4: 79, 5: 80, 6: 81 };
+                    const targetId = secretMap[grade];
+
+                    // 100回目で確定排出
+                    if (this.secretPityCounter >= 100) {
+                        this.secretPityCounter = 0;
+                        this.urPityCounter = 0;
+                        this.srPityCounter = 0;
+                        this.saveData();
+                        const target = STICKERS.find(s => s.id === targetId);
+                        if (target) return target;
+                    }
+
+                    // 3% Chance for Pickup Secret Rare (通常抽選の前に判定)
+                    if (targetId && Math.random() < 0.03) {
+                        const target = STICKERS.find(s => s.id === targetId);
+                        if (target) {
+                            this.secretPityCounter = 0; // 自然に出た場合もカウンターリセット
+                            this.urPityCounter = 0;
+                            this.srPityCounter = 0;
+                            this.saveData();
+                            return target;
+                        }
+                    }
+                }
+
+                // 天井チェック: 30回でUR確定
+                if (this.urPityCounter >= 30) {
+                    this.urPityCounter = 0;
+                    this.srPityCounter = 0; // URが出たらSRカウンターもリセット
+                    this.saveData();
+                    const urStickers = STICKERS.filter(s => s.rarity === 'ur');
+                    return urStickers[Math.floor(Math.random() * urStickers.length)];
+                }
+
+                // 天井チェック: 10回でSR確定
+                if (this.srPityCounter >= 10) {
+                    this.srPityCounter = 0;
+                    this.urPityCounter++; // URカウンターは継続
+                    this.saveData();
+                    const srStickers = STICKERS.filter(s => s.rarity === 'sr');
+                    return srStickers[Math.floor(Math.random() * srStickers.length)];
+                }
+
+                // 通常の抽選
+                const rand = Math.random();
+                let availableStickers = [];
+                let selectedRarity = 'common';
+
+                // Check for Secret (0.1%)
+                const secretStickers = STICKERS.filter(s => s.rarity === 'secret');
+                if (rand < 0.001 && secretStickers.length > 0) {
+                    selectedRarity = 'secret';
+                    this.urPityCounter = 0;
+                    this.srPityCounter = 0;
+                    this.secretPityCounter = 0; // シークレットが出たら天井リセット
+                } else if (rand < 0.051) { // 5% chance for UR (0.1% + 5% = 5.1%)
+                    selectedRarity = 'ur';
+                    this.urPityCounter = 0;
+                    this.srPityCounter = 0;
+                } else if (rand < 0.151) { // 10% chance for SR
+                    selectedRarity = 'sr';
+                    this.srPityCounter = 0;
+                    this.urPityCounter++;
+                } else if (rand < 0.551) { // 40% chance for rare
+                    selectedRarity = 'rare';
+                    this.srPityCounter++;
+                    this.urPityCounter++;
+                } else { // 44.9% chance for common
+                    selectedRarity = 'common';
+                    this.srPityCounter++;
+                    this.urPityCounter++;
+                }
+
+                // Get stickers of selected rarity
+                availableStickers = STICKERS.filter(s => s.rarity === selectedRarity);
+
+                // Apply Pickup Weighting
+                const pickups = this.getPickupTargets();
+                const weightedList = [...availableStickers];
+
+                pickups.forEach(id => {
+                    const target = availableStickers.find(s => s.id === id);
+                    if (target) {
+                        // 対象がこのレアリティに含まれる場合、10個分追加して確率アップ (計11個分)
+                        for (let i = 0; i < 10; i++) weightedList.push(target);
+                    }
+                });
+
+                this.saveData();
+
+                if (weightedList.length === 0) {
+                    // Fallback if no stickers found for rarity (should not happen)
+                    return STICKERS[Math.floor(Math.random() * STICKERS.length)];
+                }
+
+                return weightedList[Math.floor(Math.random() * weightedList.length)];
+            },
+
+            renderCollection() {
+                const grid = document.getElementById('collection-grid');
+                grid.innerHTML = '';
+
+                // Add sort controls
+                let sortControls = document.getElementById('sort-controls');
+                if (!sortControls) {
+                    sortControls = document.createElement('div');
+                    sortControls.id = 'sort-controls';
+                    sortControls.style.marginBottom = '20px';
+                    sortControls.style.textAlign = 'center';
+                    grid.parentNode.insertBefore(sortControls, grid);
+                }
+
+                sortControls.innerHTML = `
+                    <label style="font-weight:bold; margin-right:10px;">並び替え:</label>
+                    <select id="sort-select" onchange="gacha.currentSort = this.value; gacha.renderCollection();" style="padding:5px; border-radius:5px;">
+                        <option value="id" ${this.currentSort === 'id' ? 'selected' : ''}>ID順 (シリーズ順)</option>
+                        <option value="rarity_desc" ${this.currentSort === 'rarity_desc' ? 'selected' : ''}>レアリティ高い順</option>
+                        <option value="rarity_asc" ${this.currentSort === 'rarity_asc' ? 'selected' : ''}>レアリティ低い順</option>
+                    </select>
+                `;
+
+                const sortedStickers = this.getSortedStickers();
+
+                sortedStickers.forEach(sticker => {
+                    const slot = document.createElement('div');
+                    const count = this.collection[sticker.id] || 0;
+
+                    if (count > 0) {
+                        let className = 'sticker-slot collected';
+                        if (sticker.rarity === 'ur') className += ' ur';
+                        else if (sticker.rarity === 'sr') className += ' sr';
+                        else if (sticker.rarity === 'secret') className += ' secret';
+                        slot.className = className;
+
+                        const plainName = this.getPlainName(sticker.name);
+                        if (sticker.image) {
+                            slot.innerHTML = `
+                                <img src="${sticker.image}" alt="${plainName}">
+                                <div class="sticker-count">×${count}</div>
+                            `;
+                        } else {
+                            slot.innerHTML = `
+                                ${sticker.emoji}
+                                <div class="sticker-count">×${count}</div>
+                            `;
+                        }
+                        slot.title = plainName;
+                        slot.onclick = () => this.showStickerModal(sticker, count);
+                    } else {
+                        slot.className = 'sticker-slot empty';
+                        slot.textContent = '?';
+                    }
+
+                    grid.appendChild(slot);
+                });
+            },
+
+            showStickerModal(sticker, count) {
+                const modal = document.getElementById('sticker-modal');
+                const modalSticker = document.getElementById('modal-sticker');
+                const modalName = document.getElementById('modal-name');
+                const modalRarity = document.getElementById('modal-rarity');
+                const modalInfo = document.getElementById('modal-info');
+                const modalTrivia = document.getElementById('modal-trivia');
+
+                // Set sticker display
+                if (sticker.image) {
+                    modalSticker.innerHTML = `<img src="${sticker.image}" alt="${sticker.name}">`;
+                } else {
+                    modalSticker.textContent = sticker.emoji;
+                }
+
+                // Set name and info
+                modalName.innerHTML = sticker.name;
+                modalInfo.textContent = `持っている数: ${count}個`;
+
+                // Set rarity badge
+                const rarityText = sticker.rarity === 'secret' ? 'シークレットレア' :
+                    sticker.rarity === 'ur' ? 'ウルトラレア' :
+                        sticker.rarity === 'sr' ? 'スーパーレア' :
+                            sticker.rarity === 'rare' ? 'レア' : 'ノーマル';
+                modalRarity.textContent = rarityText;
+                modalRarity.className = `rarity-badge rarity-${sticker.rarity}`;
+
+                // Set trivia
+                // Set trivia with pagination support
+                if (sticker.trivia && sticker.trivia.includes('<br><br>')) {
+                    const parts = sticker.trivia.split('<br><br>');
+                    modalTrivia.innerHTML = `
+                        <div id="modal-trivia-p1" style="display:block;">
+                            ${parts[0]}
+                            <div style="text-align:right; margin-top:15px;">
+                                <button onclick="window.switchModalTrivia(2)" style="padding:6px 12px; border-radius:20px; background:linear-gradient(135deg, #667eea, #764ba2); color:white; border:none; cursor:pointer; font-size:0.9rem; font-weight:bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">つづきをよむ ➡️</button>
+                            </div>
+                        </div>
+                        <div id="modal-trivia-p2" style="display:none;">
+                            ${parts[1]}
+                            <div style="text-align:right; margin-top:15px;">
+                                <button onclick="window.switchModalTrivia(1)" style="padding:6px 12px; border-radius:20px; background:linear-gradient(135deg, #FF6B9D, #FFA07A); color:white; border:none; cursor:pointer; font-size:0.9rem; font-weight:bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">⬅️ もどる</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    modalTrivia.innerHTML = sticker.trivia || 'すてきなステッカーだね！';
+                }
+
+                // Show modal
+                modal.classList.add('show');
+
+                // Generate navigation buttons for collected stickers
+                const modalContent = modal.querySelector('.modal-content');
+                if (modalContent) {
+                    modalContent.style.position = 'relative';
+                }
+
+                // Remove existing footer navigation if present
+                const existingFooter = modalTrivia.parentNode.querySelector('.modal-nav-footer');
+                if (existingFooter) existingFooter.remove();
+
+                // Remove existing side buttons if present to prevent duplication
+                const existingNavs = modalContent.querySelectorAll('.modal-nav-btn');
+                existingNavs.forEach(btn => btn.remove());
+
+                // Get sorted list of collected stickers only
+                const allSorted = this.getSortedStickers();
+                const collectedSorted = allSorted.filter(s => (this.collection[s.id] || 0) > 0);
+                const currentIndex = collectedSorted.findIndex(s => s.id === sticker.id);
+
+                const prevSticker = currentIndex > 0 ? collectedSorted[currentIndex - 1] : null;
+                const nextSticker = currentIndex !== -1 && currentIndex < collectedSorted.length - 1 ? collectedSorted[currentIndex + 1] : null;
+
+                // Previous button (Left)
+                if (prevSticker) {
+                    const prevBtn = document.createElement('button');
+                    prevBtn.className = 'modal-nav-btn modal-nav-prev';
+                    prevBtn.innerHTML = '◀';
+                    prevBtn.title = '前のステッカー';
+                    prevBtn.style.cssText = `
+                        position: absolute;
+                        top: 50%;
+                        left: -60px;
+                        transform: translateY(-50%);
+                        background: rgba(255, 255, 255, 0.2);
+                        color: white;
+                        border: 2px solid rgba(255, 255, 255, 0.5);
+                        border-radius: 50%;
+                        width: 50px;
+                        height: 50px;
+                        font-size: 1.5rem;
+                        cursor: pointer;
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        transition: all 0.3s;
+                        z-index: 10;
+                    `;
+
+                    // Adjust position for smaller screens
+                    if (window.innerWidth <= 768) {
+                        prevBtn.style.left = '10px';
+                        prevBtn.style.background = 'rgba(0, 0, 0, 0.5)';
+                    }
+
+                    prevBtn.onmouseover = () => {
+                        prevBtn.style.background = 'rgba(255, 255, 255, 0.4)';
+                        prevBtn.style.transform = 'translateY(-50%) scale(1.1)';
+                    };
+                    prevBtn.onmouseout = () => {
+                        prevBtn.style.background = window.innerWidth <= 768 ? 'rgba(0, 0, 0, 0.5)' : 'rgba(255, 255, 255, 0.2)';
+                        prevBtn.style.transform = 'translateY(-50%) scale(1)';
+                    };
+                    prevBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        this.showStickerModal(prevSticker, this.collection[prevSticker.id]);
+                    };
+                    modalContent.appendChild(prevBtn);
+                }
+
+                // Next button (Right)
+                if (nextSticker) {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'modal-nav-btn modal-nav-next';
+                    nextBtn.innerHTML = '▶';
+                    nextBtn.title = '次のステッカー';
+                    nextBtn.style.cssText = `
+                        position: absolute;
+                        top: 50%;
+                        right: -60px;
+                        transform: translateY(-50%);
+                        background: rgba(255, 255, 255, 0.2);
+                        color: white;
+                        border: 2px solid rgba(255, 255, 255, 0.5);
+                        border-radius: 50%;
+                        width: 50px;
+                        height: 50px;
+                        font-size: 1.5rem;
+                        cursor: pointer;
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        transition: all 0.3s;
+                        z-index: 10;
+                    `;
+
+                    // Adjust position for smaller screens
+                    if (window.innerWidth <= 768) {
+                        nextBtn.style.right = '10px';
+                        nextBtn.style.background = 'rgba(0, 0, 0, 0.5)';
+                    }
+
+                    nextBtn.onmouseover = () => {
+                        nextBtn.style.background = 'rgba(255, 255, 255, 0.4)';
+                        nextBtn.style.transform = 'translateY(-50%) scale(1.1)';
+                    };
+                    nextBtn.onmouseout = () => {
+                        nextBtn.style.background = window.innerWidth <= 768 ? 'rgba(0, 0, 0, 0.5)' : 'rgba(255, 255, 255, 0.2)';
+                        nextBtn.style.transform = 'translateY(-50%) scale(1)';
+                    };
+                    nextBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        this.showStickerModal(nextSticker, this.collection[nextSticker.id]);
+                    };
+                    modalContent.appendChild(nextBtn);
+                }
+
+
+
+                // Get sorted list of collected stickers only
+
+
+
+
+
+
+
+
+
+
+
+
+            },
+
+            closeModal(event) {
+                // Only close if clicking overlay or close button
+                if (!event || event.target.id === 'sticker-modal' || event.target.classList.contains('modal-close')) {
+                    document.getElementById('sticker-modal').classList.remove('show');
+                }
+            },
+
+            showMessage(text, type) {
+                const msgBox = document.getElementById('message-box');
+                msgBox.innerHTML = text;
+                msgBox.style.color = type === 'error' ? '#F44336' : '#4CAF50';
+            },
+
+            addPoints(amount) {
+                this.points += amount;
+                this.saveData();
+                this.updateDisplay();
+            },
+
+            async multiSpin(count) {
+                const cost = count * 100;
+
+                if (!this.debugMode && this.points < cost) {
+                    this.showMessage(`ジュエルが足りません！${cost}ジュエル必要です。`, 'error');
+                    return;
+                }
+
+                if (!confirm(`${count}連ガチャを回しますか？（${this.debugMode ? 'デバッグモード' : cost + 'ジュエル使用'}）`)) {
+                    return;
+                }
+
+                // Disable buttons
+                const buttons = document.querySelectorAll('button');
+                buttons.forEach(btn => btn.disabled = true);
+
+                try {
+                    const results = {};
+                    const newStickers = [];
+                    const srResults = [];
+                    const urResults = [];
+
+                    // Spin multiple times
+                    for (let i = 0; i < count; i++) {
+                        const sticker = this.getRandomSticker();
+
+                        // Track high-rarity stickers
+                        if (sticker.rarity === 'secret') {
+                            srResults.push(sticker); // Add to SR results list for simplicity in summary, or create new list
+                            // Actually, let's track secrets separately for animation priority
+                            if (!results.secrets) results.secrets = [];
+                            results.secrets.push(sticker);
+                        } else if (sticker.rarity === 'ur') {
+                            urResults.push(sticker);
+                        } else if (sticker.rarity === 'sr') {
+                            srResults.push(sticker);
+                        }
+                        // Track results
+                        if (!results[sticker.id]) {
+                            results[sticker.id] = { sticker: sticker, count: 0, wasNew: false };
+                        }
+
+                        // Check if it's new before adding
+                        if (!this.collection[sticker.id]) {
+                            results[sticker.id].wasNew = true;
+                            newStickers.push(sticker.name);
+                        }
+
+                        // Add to collection
+                        if (!this.collection[sticker.id]) {
+                            this.collection[sticker.id] = 0;
+                        }
+                        this.collection[sticker.id]++;
+                        results[sticker.id].count++;
+
+                        // Quick animation every 10 spins
+                        if (i % 10 === 0) {
+                            const preview = document.getElementById('sticker-preview');
+                            if (sticker.image) {
+                                preview.innerHTML = `<img src="${sticker.image}" alt="${this.getPlainName(sticker.name)}">`;
+                            } else {
+                                preview.textContent = sticker.emoji;
+                            }
+                            await new Promise(resolve => setTimeout(resolve, 100));
+                        }
+                    }
+
+                    // Deduct points AFTER successful completion (not at the beginning)
+                    if (!this.debugMode) {
+                        this.points -= cost;
+                    }
+
+                    // Save and update
+                    this.saveData();
+                    this.updateDisplay();
+                    this.renderCollection();
+
+                    // Show UR special reveal if any URs were pulled
+                    // Priority: Secret > UR
+                    if (results.secrets && results.secrets.length > 0) {
+                        await new Promise(resolve => {
+                            this.showURReveal(results.secrets[0], () => resolve());
+                        });
+                    } else if (urResults.length > 0) {
+                        await new Promise(resolve => {
+                            this.showURReveal(urResults[0], () => resolve());
+                        });
+                    }
+
+                    // Show results
+                    let message = `🎊 ${count}連ガチャ結果 🎊\n\n`;
+
+                    // Show Secret results
+                    if (results.secrets && results.secrets.length > 0) {
+                        message += `🤫 シークレットレア: ${results.secrets.length}枚\n`;
+                        results.secrets.forEach(s => message += `  ・${s.name}\n`);
+                        message += '\n';
+                    }
+
+                    // Show UR results first
+                    if (urResults.length > 0) {
+                        message += `🐉 ウルトラレア: ${urResults.length}枚\n`;
+                        urResults.forEach(s => message += `  ・${s.name}\n`);
+                        message += '\n';
+                    }
+
+                    // Show SR results
+                    if (srResults.length > 0) {
+                        message += `⭐ スーパーレア: ${srResults.length}枚\n`;
+                        srResults.forEach(s => message += `  ・${s.name}\n`);
+                        message += '\n';
+                    }
+
+                    if (newStickers.length > 0) {
+                        message += `🆕 新しいステッカー: ${newStickers.length}種類\n`;
+                        newStickers.slice(0, 5).forEach(name => message += `  • ${name}\n`);
+                        if (newStickers.length > 5) message += `  ...他${newStickers.length - 5}種類\n`;
+                        message += '\n';
+                    }
+
+                    // Show top 5 most obtained
+                    const sorted = Object.values(results).sort((a, b) => b.count - a.count);
+                    message += '📊 獲得数TOP5:\n';
+                    sorted.slice(0, 5).forEach(r => {
+                        const newTag = r.wasNew ? ' 🆕' : '';
+                        message += `  • ${r.sticker.name}: ${r.count}個${newTag}\n`;
+                    });
+
+                    this.showMultiSpinResultModal(message);
+
+                    this.showMessage(`✨ ${count}連ガチャ完了！`, 'success');
+                } catch (error) {
+                    console.error('Error in multiSpin:', error);
+                    this.showMessage('エラーが発生しました。ポイントは消費されていません。', 'error');
+                    // Points are NOT deducted on error
+                } finally {
+                    // Always re-enable buttons, even if an error occurred
+                    buttons.forEach(btn => btn.disabled = false);
+                }
+            },
+
+            showMultiSpinResultModal(message) {
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay show';
+                modal.style.zIndex = '10001';
+
+                const content = document.createElement('div');
+                content.className = 'modal-content';
+                content.style.maxWidth = '600px';
+                content.style.maxHeight = '80vh';
+                content.style.overflowY = 'auto';
+
+                const formattedMessage = message.replace(/\n/g, '<br>');
+
+                content.innerHTML = `
+                    <button class="modal-close" onclick="this.parentElement.parentElement.remove()">×</button>
+                    <div style="padding: 20px; white-space: pre-wrap; font-family: inherit; line-height: 1.6;">
+                        <div style="font-size: 1.2rem; color: #333;">${formattedMessage}</div>
+                    </div>
+                    <button class="btn" onclick="this.parentElement.parentElement.remove()" style="margin: 20px auto; display: block;">とじる</button>
+                `;
+
+                modal.onclick = () => modal.remove();
+                content.onclick = (e) => e.stopPropagation();
+
+                modal.appendChild(content);
+                document.body.appendChild(modal);
+            },
+        };
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            gacha.init();
+        });
+
+        // Global Helper Functions
+        window.toggleDebugTrivia = function (id) {
+            const page1 = document.getElementById(`trivia-page-1-${id}`);
+            const page2 = document.getElementById(`trivia-page-2-${id}`);
+
+            if (page1 && page2) {
+                if (page1.style.display !== 'none') {
+                    page1.style.display = 'none';
+                    page2.style.display = 'block';
+                } else {
+                    page1.style.display = 'block';
+                    page2.style.display = 'none';
+                }
+            }
+        };
+
+        window.switchModalTrivia = function (page) {
+            const p1 = document.getElementById('modal-trivia-p1');
+            const p2 = document.getElementById('modal-trivia-p2');
+
+            if (page === 1) {
+                if (p1) p1.style.display = 'block';
+                if (p2) p2.style.display = 'none';
+            } else if (page === 2) {
+                if (p1) p1.style.display = 'none';
+                if (p2) p2.style.display = 'block';
+            }
+        };
+
+        // Expose gacha object globally for debugging and external access
+        window.gacha = gacha;
+    </script>
+</body>
+
+</html>

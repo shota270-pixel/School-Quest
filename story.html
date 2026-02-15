@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ストーリーモード - 小学生さんすう</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #F3E5F5;
+            /* Light Purple background */
+            background-image: url('images/back1.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #37474F;
+            padding: 10px;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 1000px;
+            min-height: 90vh;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            color: #8E24AA;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 0px #fff;
+        }
+
+        /* Chapter List */
+        .chapter-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 10px;
+            flex-grow: 1;
+        }
+
+        .chapter-card {
+            background: white;
+            border: 3px solid #E1BEE7;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 150px;
+        }
+
+        .chapter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            border-color: #BA68C8;
+        }
+
+        .chapter-card h3 {
+            color: #8E24AA;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .chapter-card p {
+            color: #757575;
+            font-size: 0.9rem;
+        }
+
+        /* Locked State */
+        .chapter-card.locked {
+            background: #F5F5F5;
+            border-color: #BDBDBD;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .chapter-card.locked h3,
+        .chapter-card.locked p {
+            color: #BDBDBD;
+        }
+
+        .chapter-card.locked::after {
+            content: '🔒';
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.3;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Completed State */
+        .chapter-card.completed {
+            border-color: #4CAF50;
+            background: #E8F5E9;
+        }
+
+        .chapter-card.completed::before {
+            content: '👑';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5rem;
+        }
+
+        /* Story View Modal */
+        #story-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        #story-modal.active {
+            opacity: 1;
+        }
+
+        .story-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        #story-modal.active .story-content {
+            transform: scale(1);
+        }
+
+        .story-content h2 {
+            color: #8E24AA;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .story-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            text-align: left;
+            padding: 0 20px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        .btn {
+            font-size: 1.2rem;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: #8E24AA;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #CFD8DC;
+            color: #546E7A;
+        }
+
+        .back-btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <script src="problem_generator.js"></script>
+    <div id="app">
+        <h1>📖 ストーリーモード</h1>
+
+        <div class="chapter-list">
+            <div class="chapter-card" id="ch1" onclick="app.openChapter(1)">
+                <h3>第1章</h3>
+                <p>はじまりの森</p>
+            </div>
+            <div class="chapter-card locked" id="ch2" onclick="app.openChapter(2)">
+                <h3>第2章</h3>
+                <p>すうじの川</p>
+            </div>
+            <div class="chapter-card locked" id="ch3" onclick="app.openChapter(3)">
+                <h3>第3章</h3>
+                <p>計算の洞窟</p>
+            </div>
+            <div class="chapter-card locked" id="ch4" onclick="app.openChapter(4)">
+                <h3>第4章</h3>
+                <p>図形の塔</p>
+            </div>
+            <div class="chapter-card locked" id="ch5" onclick="app.openChapter(5)">
+                <h3>最終章</h3>
+                <p>魔王の城</p>
+            </div>
+        </div>
+
+        <div class="back-btn-container">
+            <button class="btn btn-secondary" onclick="window.location.href='index.html'">🏠 おうちへもどる</button>
+        </div>
+    </div>
+
+    <!-- Story Reader Modal -->
+    <div id="story-modal">
+        <div class="story-content">
+            <h2 id="modal-title">第1章</h2>
+            <div class="story-text" id="modal-text">
+                ここに物語が表示されます...
+            </div>
+            <div style="display: flex; gap: 15px; justify-content: center;" id="story-actions">
+                <button class="btn btn-secondary" onclick="app.closeModal()">とじる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Battle Modal -->
+    <div id="battle-view"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:url('images/back1.png') no-repeat center center / cover; z-index:2000; flex-direction:column; align-items:center; justify-content:center; color:white;">
+        <!-- Overlay for dimming background -->
+        <div style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:-1;">
+        </div>
+
+        <div
+            style="width:100%; max-width:800px; padding:20px; display:flex; flex-direction:column; height:90vh; position:relative; z-index:1;">
+            <!-- Header: HP Bars & Timer -->
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">
+                <div style="width:40%;">
+                    <div style="font-weight:bold; margin-bottom:5px; font-size:1.2rem;">ゆうしゃ (HP: <span
+                            id="player-hp-val">50</span>)</div>
+                    <div
+                        style="width:100%; background:rgba(0,0,0,0.5); height:25px; border-radius:15px; overflow:hidden; border:3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5);">
+                        <div id="player-hp-bar"
+                            style="width:100%; height:100%; background:linear-gradient(to right, #4CAF50, #8BC34A); transition:width 0.3s; border-radius:10px;">
+                        </div>
+                    </div>
+                </div>
+                <div
+                    style="font-size:2rem; font-weight:bold; color:#FFCA28; background:rgba(0,0,0,0.5); padding:5px 15px; border-radius:50px; border:2px solid #FFCA28;">
+                    <span id="timer-display">03:00</span>
+                </div>
+                <div style="width:40%; text-align:right;">
+                    <div style="font-weight:bold; margin-bottom:5px; font-size:1.2rem;">モンスター (HP: <span
+                            id="enemy-hp-val">50</span>)</div>
+                    <div
+                        style="width:100%; background:rgba(0,0,0,0.5); height:25px; border-radius:15px; overflow:hidden; border:3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5); display:inline-block;">
+                        <div id="enemy-hp-bar"
+                            style="width:100%; height:100%; background:linear-gradient(to right, #F44336, #E57373); transition:width 0.3s; border-radius:10px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Battle Area -->
+            <div
+                style="flex-grow:1; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;">
+                <img src="images/teki1.png" id="enemy-img"
+                    style="max-height:300px; filter: drop-shadow(0 0 15px rgba(255,255,255,0.4)); animation: float 3s ease-in-out infinite;">
+
+                <!-- Damage Effects -->
+                <div id="damage-effect"
+                    style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:5rem; font-weight:bold; color:red; display:none; text-shadow:3px 3px 0 white, -1px -1px 0 white;">
+                    -20</div>
+
+                <!-- Quiz Area -->
+                <div id="quiz-container"
+                    style="background:rgba(255,255,255,0.95); color:#37474F; padding:25px; border-radius:20px; width:95%; max-width:600px; margin-top:20px; text-align:center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 4px solid #8E24AA;">
+                    <h3 id="battle-q-text" style="font-size:1.8rem; margin-bottom:20px; font-weight:bold;">もんだい</h3>
+                    <div id="battle-input-area">
+                        <input type="text" id="battle-answer"
+                            style="font-size:1.8rem; padding:10px; width:200px; text-align:center; border-radius:15px; border:3px solid #CFD8DC; outline:none;"
+                            placeholder="答え" onkeypress="if(event.key==='Enter') app.battleCheckAnswer()">
+                        <br>
+                        <button class="btn btn-primary" style="margin-top:15px; font-size:1.4rem; padding:10px 40px;"
+                            onclick="app.battleCheckAnswer()">こうげき！⚔️</button>
+                    </div>
+                    <div id="battle-choices-area"
+                        style="display:none; gap:15px; justify-content:center; flex-wrap:wrap;"></div>
+                    <div id="battle-feedback" style="height:30px; margin-top:10px; font-weight:bold; font-size:1.2rem;">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" style="margin-top:20px; align-self:center; opacity:0.8;"
+                onclick="app.surrenderBattle()">にげる 💨</button>
+        </div>
+
+        <!-- Victory/Defeat Overlay -->
+        <div id="battle-result-overlay"
+            style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:10; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+            <h2 id="result-title"
+                style="font-size:4rem; margin-bottom:20px; text-shadow: 0 0 20px rgba(255,215,0,0.8);">Victory!</h2>
+            <p id="result-msg" style="font-size:1.5rem; margin-bottom:40px;">モンスターを倒した！</p>
+            <button class="btn btn-primary" style="font-size:1.5rem; padding:15px 50px;"
+                onclick="app.closeBattleResult()">次へ ➡</button>
+        </div>
+    </div>
+
+    <style>
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translate(1px, 1px) rotate(0deg);
+            }
+
+            10% {
+                transform: translate(-1px, -2px) rotate(-1deg);
+            }
+
+            20% {
+                transform: translate(-3px, 0px) rotate(1deg);
+            }
+
+            30% {
+                transform: translate(3px, 2px) rotate(0deg);
+            }
+
+            40% {
+                transform: translate(1px, -1px) rotate(1deg);
+            }
+
+            50% {
+                transform: translate(-1px, 2px) rotate(-1deg);
+            }
+
+            60% {
+                transform: translate(-3px, 1px) rotate(0deg);
+            }
+
+            70% {
+                transform: translate(3px, 1px) rotate(-1deg);
+            }
+
+            80% {
+                transform: translate(-1px, -1px) rotate(1deg);
+            }
+
+            90% {
+                transform: translate(1px, 2px) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(1px, -2px) rotate(-1deg);
+            }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        .damage-pop {
+            animation: float-up 1s forwards;
+        }
+
+        @keyframes float-up {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                transform: translate(-50%, -100%) scale(1.5);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -150%) scale(1);
+            }
+        }
+
+        @keyframes damageFlashAnim {
+            0% {
+                filter: sepia(1) saturate(5) hue-rotate(-50deg) drop-shadow(0 0 15px red);
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            10% {
+                transform: translate(-3px, 0px) rotate(-1deg);
+            }
+
+            20% {
+                transform: translate(3px, 0px) rotate(1deg);
+            }
+
+            30% {
+                transform: translate(-3px, 0px) rotate(0deg);
+            }
+
+            40% {
+                transform: translate(3px, 0px) rotate(1deg);
+            }
+
+            50% {
+                filter: sepia(1) saturate(5) hue-rotate(-50deg) drop-shadow(0 0 15px red);
+                transform: translate(-3px, 0px) rotate(-1deg);
+            }
+
+            100% {
+                filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.4));
+                transform: translate(0, 0) rotate(0deg);
+            }
+        }
+
+        .damage-flash {
+            animation: damageFlashAnim 0.5s;
+        }
+    </style>
+
+    <script>
+        class StoryApp {
+            constructor() {
+                this.unlockedChapter = parseInt(localStorage.getItem('storyProgress')) || 1;
+                this.updateUI();
+                this.modal = document.getElementById('story-modal');
+
+                // Battle State
+                this.playerHP = 50;
+                this.enemyHP = 50;
+                this.timer = 180;
+                this.timerInterval = null;
+                this.currentQuestion = null;
+                this.userGrade = parseInt(localStorage.getItem('selectedGrade')) || 1;
+                this.battleResult = null; // 'win' or 'lose'
+
+                // Multi-stage Battle Config
+                this.currentEnemyIndex = 0;
+                this.enemies = [
+                    { img: 'images/teki1.png', hp: 50, name: 'スライム' },
+                    { img: 'images/teki2.png', hp: 50, name: 'モンスター' }
+                ];
+            }
+
+            updateUI() {
+                for (let i = 1; i <= 5; i++) {
+                    const card = document.getElementById(`ch${i}`);
+                    card.className = 'chapter-card'; // Reset
+                    if (i < this.unlockedChapter) {
+                        card.classList.add('completed');
+                    } else if (i === this.unlockedChapter) {
+                        // Current
+                    } else {
+                        card.classList.add('locked');
+                    }
+                }
+            }
+
+            openChapter(chapterNum) {
+                if (chapterNum > this.unlockedChapter) return;
+                this.currentViewingChapter = chapterNum;
+
+                const titles = ["はじまりの森", "すうじの川", "計算の洞窟", "図形の塔", "魔王の城"];
+                let text = "";
+
+                if (chapterNum === 1) {
+                    text = "君は「はじまりの森」にやってきた。<br>木々の葉っぱには数字が書いてある不思議な森だ。<br>すると突然、草むらからモンスターが現れた！<br>「算数勝負だ！」";
+                } else {
+                    const stories = [
+                        "",
+                        "森を抜けると「すうじの川」があった。<br>(まだ開発中)",
+                        "川の上流には「計算の洞窟」がある。<br>(まだ開発中)",
+                        "洞窟を抜けると、空高くそびえる「図形の塔」が見えた。<br>(まだ開発中)",
+                        "ついに「魔王の城」に到着した！<br>(まだ開発中)"
+                    ];
+                    text = stories[chapterNum - 1];
+                }
+
+                document.getElementById('modal-title').innerText = `第${chapterNum}章: ${titles[chapterNum - 1]}`;
+                document.getElementById('modal-text').innerHTML = text;
+
+                // Configure Actions
+                const actionsDiv = document.getElementById('story-actions');
+                actionsDiv.innerHTML = '<button class="btn btn-secondary" onclick="app.closeModal()">とじる</button>';
+
+                if (chapterNum === 1) {
+                    actionsDiv.innerHTML += '<button class="btn btn-primary" onclick="app.startBattle()">⚔️ バトル開始！</button>';
+                } else if (chapterNum === this.unlockedChapter && chapterNum > 1) {
+                    actionsDiv.innerHTML += '<button class="btn btn-primary" onclick="app.simComplete()">クリア！(デバッグ用)</button>';
+                }
+
+                this.modal.style.display = 'flex';
+                setTimeout(() => this.modal.classList.add('active'), 10);
+            }
+
+            closeModal() {
+                this.modal.classList.remove('active');
+                setTimeout(() => { this.modal.style.display = 'none'; }, 300);
+            }
+
+            // --- Battle System ---
+
+            startBattle() {
+                this.currentEnemyIndex = 0; // Start sequence from beginning
+                this.setupBattleRound();
+            }
+
+            setupBattleRound() {
+                this.closeModal();
+                document.getElementById('battle-result-overlay').style.display = 'none';
+
+                const battleView = document.getElementById('battle-view');
+                battleView.style.display = 'flex';
+                document.getElementById('quiz-container').style.opacity = '1';
+
+                // Setup current enemy
+                const enemy = this.enemies[this.currentEnemyIndex];
+                document.getElementById('enemy-img').src = enemy.img;
+
+                // Set Background for Chapter 1
+                if (this.currentViewingChapter === 1 || this.unlockedChapter === 1) {
+                    battleView.style.backgroundImage = "url('images/battle_bg1.png')";
+                    battleView.style.backgroundSize = "cover";
+                    battleView.style.backgroundPosition = "center";
+                }
+
+                // Reset stats for new round
+                this.playerHP = 50;
+                this.enemyHP = enemy.hp;
+                this.timer = 180;
+                this.battleResult = null;
+
+                // Reset animations
+                const img = document.getElementById('enemy-img');
+                img.style.transition = "";
+                img.style.opacity = "1";
+                img.style.transform = "none";
+                img.style.filter = "drop-shadow(0 0 15px rgba(255,255,255,0.4))";
+
+                this.updateBattleUI();
+                this.nextBattleQuestion();
+                this.startTimer();
+            }
+
+            startTimer() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                this.timerInterval = setInterval(() => {
+                    this.timer--;
+                    this.updateBattleUI();
+                    if (this.timer <= 0) {
+                        this.handleTimeOut();
+                    }
+                }, 1000);
+            }
+
+            handleTimeOut() {
+                this.timer = 180;
+                this.damagePlayer(10);
+                const fb = document.getElementById('battle-feedback');
+                fb.innerText = "時間切れ！ダメージ！";
+                fb.style.color = "red";
+                this.nextBattleQuestion();
+            }
+
+            updateBattleUI() {
+                // HP Bars
+                document.getElementById('player-hp-val').innerText = this.playerHP;
+                document.getElementById('enemy-hp-val').innerText = this.enemyHP;
+                document.getElementById('player-hp-bar').style.width = (this.playerHP / 50 * 100) + '%';
+                document.getElementById('enemy-hp-bar').style.width = (this.enemyHP / this.enemies[this.currentEnemyIndex].hp * 100) + '%';
+
+                // Timer
+                const m = Math.floor(this.timer / 60);
+                const s = this.timer % 60;
+                document.getElementById('timer-display').innerText = `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+
+                // Color changes for low HP (optional)
+            }
+
+            nextBattleQuestion() {
+                this.isProcessing = false; // Unlock input
+
+                if (this.playerHP <= 0 || this.enemyHP <= 0) return;
+
+                this.timer = 180;
+                document.getElementById('battle-feedback').innerText = "";
+                document.getElementById('battle-answer').value = "";
+
+                // Reset enemy filter to ensure damage effect doesn't stick
+                // Force clear any pending timeout
+                const img = document.getElementById('enemy-img');
+                if (img) {
+                    img.classList.remove('damage-flash');
+                    img.style.filter = "drop-shadow(0 0 15px rgba(255,255,255,0.4))";
+                }
+
+                const topics = ProblemGenerator.getTopics(this.userGrade, false).map(t => t.id);
+                this.currentQuestion = ProblemGenerator.generate(this.userGrade, false, topics);
+
+                document.getElementById('battle-q-text').innerHTML = this.currentQuestion.text;
+                if (this.currentQuestion.html) document.getElementById('battle-q-text').innerHTML += `<br>${this.currentQuestion.html}`;
+
+                const inpArea = document.getElementById('battle-input-area');
+                const chArea = document.getElementById('battle-choices-area');
+
+                if (this.currentQuestion.type.includes('choice')) {
+                    inpArea.style.display = 'none';
+                    chArea.style.display = 'flex';
+                    chArea.innerHTML = '';
+                    this.currentQuestion.choices.forEach(c => {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-choice';
+                        btn.style.padding = '15px';
+                        btn.style.fontSize = '1.2rem';
+                        btn.style.border = '3px solid #CFD8DC';
+                        btn.style.borderRadius = '10px';
+                        btn.style.background = 'white';
+                        btn.style.cursor = 'pointer';
+                        btn.innerText = c;
+                        btn.onclick = () => this.battleCheckAnswer(c);
+                        chArea.appendChild(btn);
+                    });
+                } else {
+                    inpArea.style.display = 'block';
+                    chArea.style.display = 'none';
+                    setTimeout(() => document.getElementById('battle-answer').focus(), 100);
+                }
+            }
+
+            battleCheckAnswer(val = null) {
+                if (this.battleResult || this.isProcessing) return; // Prevent double submission
+
+                let correct = false;
+                if (val) {
+                    if (val === this.currentQuestion.answer) correct = true;
+                } else {
+                    let input = document.getElementById('battle-answer').value.trim();
+                    input = input.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/\s/g, '');
+
+                    if (this.currentQuestion.type === 'math-frac') {
+                        if (input === this.currentQuestion.answer) correct = true;
+                    } else if (Math.abs(parseFloat(input) - this.currentQuestion.answer) < 0.01) {
+                        correct = true;
+                    } else if (input == this.currentQuestion.answer) {
+                        correct = true;
+                    }
+                }
+
+                const fb = document.getElementById('battle-feedback');
+
+                this.isProcessing = true; // Lock input
+                if (correct) {
+                    fb.innerText = "せいかい！こうげき！";
+                    fb.style.color = "#4CAF50";
+                    this.damageEnemy(20);
+                } else {
+                    fb.innerText = "ミス！ダメージを受けた！";
+                    fb.style.color = "red";
+                    this.damagePlayer(10);
+                }
+            }
+
+            damageEnemy(amount) {
+                this.enemyHP = Math.max(0, this.enemyHP - amount);
+                this.showDamage(amount, 'enemy');
+
+                const img = document.getElementById('enemy-img');
+                img.classList.remove('damage-flash');
+                void img.offsetWidth; // trigger reflow
+                img.classList.add('damage-flash');
+
+                this.updateBattleUI();
+
+                if (this.enemyHP <= 0) {
+                    this.battleWin();
+                } else {
+                    setTimeout(() => this.nextBattleQuestion(), 1000);
+                }
+            }
+
+
+
+            damagePlayer(amount) {
+                this.playerHP = Math.max(0, this.playerHP - amount);
+                const bv = document.getElementById('battle-view');
+                bv.style.boxShadow = "inset 0 0 100px red";
+                setTimeout(() => bv.style.boxShadow = "none", 300);
+
+                this.updateBattleUI();
+
+                if (this.playerHP <= 0) {
+                    this.battleLose();
+                } else {
+                    setTimeout(() => this.nextBattleQuestion(), 1000);
+                }
+            }
+
+            showDamage(val, target) {
+                const eff = document.getElementById('damage-effect');
+                eff.innerText = `-${val}`;
+                if (target === 'player') eff.style.color = 'purple'; // Different color for player dmg?
+                else eff.style.color = 'red';
+
+                eff.style.display = 'block';
+                eff.classList.remove('damage-pop');
+                void eff.offsetWidth;
+                eff.classList.add('damage-pop');
+                setTimeout(() => { eff.style.display = 'none'; }, 1000);
+            }
+
+            battleWin() {
+                clearInterval(this.timerInterval);
+                this.battleResult = 'win';
+
+                // Anim
+                const img = document.getElementById('enemy-img');
+                img.style.transition = "opacity 1s, transform 1s";
+                img.style.opacity = "0";
+                img.style.transform = "scale(0.1) rotate(360deg)";
+
+                setTimeout(() => {
+                    const overlay = document.getElementById('battle-result-overlay');
+                    overlay.style.display = 'flex';
+
+                    // Award 100 Jewels for every victory
+                    const currentPoints = parseInt(localStorage.getItem('gachaPoints')) || 0;
+                    localStorage.setItem('gachaPoints', currentPoints + 100);
+
+                    // Common reward message
+                    const rewardMsg = "<br><span style='color:orange; font-weight:bold; font-size:1.2rem; display:block; margin-top:10px;'>💎 ボーナス: 100ジュエル ゲット！</span>";
+
+                    if (this.currentEnemyIndex < this.enemies.length - 1) {
+                        // Intermediate Stage
+                        document.getElementById('result-title').innerText = "STAGE CLEAR!";
+                        document.getElementById('result-title').style.color = "#4CAF50";
+                        document.getElementById('result-msg').innerHTML = `
+                            <p style="line-height:2.5rem; font-size:1.4rem;">
+                              <ruby>君<rt>きみ</rt></ruby>は<ruby>最初<rt>さいしょ</rt></ruby>の<ruby>敵<rt>てき</rt></ruby>である
+                              <ruby>スライム<rt>すらいむ</rt></ruby>を<ruby>倒<rt>たお</rt></ruby>した。<br>
+                              <ruby>冒険<rt>ぼうけん</rt></ruby>はまだ<ruby>始<rt>はじ</rt></ruby>まったばかり。<br>
+                              <ruby>気<rt>き</rt></ruby>を<ruby>抜<rt>ぬ</rt></ruby>かずに<ruby>頑張<rt>がんば</rt></ruby>ろう！
+                              ${rewardMsg}
+                            </p>`;
+                        const btn = overlay.querySelector('button');
+                        btn.innerText = "次の敵へ ➡";
+                        btn.onclick = () => app.startNextStage();
+                    } else {
+                        // Final Victory
+                        document.getElementById('result-title').innerText = "VICTORY!";
+                        document.getElementById('result-title').style.color = "#FFD700";
+                        document.getElementById('result-msg').innerHTML = "すべてのモンスターを追いはらった！" + rewardMsg;
+                        const btn = overlay.querySelector('button');
+                        btn.innerText = "冒険の果てへ ➡";
+                        btn.onclick = () => app.closeBattleResult();
+                    }
+                }, 1000);
+            }
+
+            startNextStage() {
+                this.currentEnemyIndex++;
+                this.setupBattleRound();
+            }
+
+            battleLose() {
+                clearInterval(this.timerInterval);
+                this.battleResult = 'lose';
+
+                const overlay = document.getElementById('battle-result-overlay');
+                document.getElementById('result-title').innerText = "DEFEAT...";
+                document.getElementById('result-title').style.color = "#CFD8DC";
+                document.getElementById('result-msg').innerText = "やられてしまった...";
+                const btn = overlay.querySelector('button');
+                btn.innerText = "村(ホーム)へ戻る";
+                btn.onclick = () => app.closeBattleResult();
+                overlay.style.display = 'flex';
+            }
+
+            closeBattleResult() {
+                document.getElementById('battle-view').style.display = 'none';
+
+                if (this.battleResult === 'win') {
+                    // Show Outro only if final stage cleared
+                    if (this.currentEnemyIndex === this.enemies.length - 1) {
+                        document.getElementById('modal-title').innerText = "第1章: クリア！";
+                        document.getElementById('modal-text').innerHTML = "「やったね！君の計算力ですごい攻撃ができたよ！」<br>モンスターは逃げていった。<br>すると、地面に『すうじの川』への地図が落ちていた。<br>冒険はまだまだ続く！";
+                        const actionsDiv = document.getElementById('story-actions');
+                        actionsDiv.innerHTML = '<button class="btn btn-primary" onclick="app.finishChapter()">次へすすむ</button>';
+
+                        this.modal.style.display = 'flex';
+                        setTimeout(() => this.modal.classList.add('active'), 10);
+                    }
+                } else {
+                    // Back to map if lost or intermediate (shouldn't happen here for intermediate)
+                }
+
+                // Reset Anim
+                const img = document.getElementById('enemy-img');
+                img.style.transition = "";
+                img.style.opacity = "1";
+                img.style.transform = "none";
+            }
+
+            surrenderBattle() {
+                if (confirm("にげますか？(最初からになります)")) {
+                    clearInterval(this.timerInterval);
+                    document.getElementById('battle-view').style.display = 'none';
+                }
+            }
+
+            finishChapter() {
+                if (this.unlockedChapter === 1) {
+                    this.unlockedChapter = 2;
+                    localStorage.setItem('storyProgress', this.unlockedChapter);
+                }
+                this.closeModal();
+                this.updateUI();
+                setTimeout(() => alert('🎉 第2章が解放されました！'), 500);
+            }
+
+            simComplete() {
+                alert("デバッグ完了");
+                this.closeModal();
+            }
+        }
+
+        const app = new StoryApp();
+    </script>
+</body>
+
+</html>

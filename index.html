@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小学生さんすうチャレンジ！</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #E0F7FA;
+            background-image: url('images/back1.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #37474F;
+            padding: 10px;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 1200px;
+            min-height: 90vh;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            animation: fadeIn 0.5s ease-out;
+            width: 100%;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Typography */
+        h1 {
+            text-align: center;
+            color: #00BCD4;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 0px #fff;
+        }
+
+        h2 {
+            text-align: center;
+            color: #607D8B;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        /* Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .switch-container {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch-container input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #FF9800;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+
+        .mode-label {
+            font-weight: bold;
+            color: #78909C;
+            font-size: 1.2rem;
+        }
+
+        .mode-label.active {
+            color: #FF9800;
+        }
+
+        /* Home View Grid */
+        .grade-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px;
+            width: 100%;
+            max-width: 1200px;
+            /* Prevent it from getting too wide on huge screens */
+            margin: 0 auto;
+            /* Center the container itself */
+        }
+
+        .grade-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            /* Flex properties */
+            flex: 1 1 300px;
+            /* Grow, Shrink, Basis */
+            max-width: 400px;
+
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 3px solid transparent;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 120px;
+        }
+
+        .grade-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .grade-card:active {
+            transform: scale(0.95);
+        }
+
+        .grade-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .grade-card p {
+            font-size: 0.9rem;
+            color: #90A4AE;
+        }
+
+        /* Grade Colors */
+        .g1 {
+            border-color: #FF8A80;
+            background: #FFEBEE;
+        }
+
+        .g1 h3 {
+            color: #D32F2F;
+        }
+
+        .g2 {
+            border-color: #FFD180;
+            background: #FFF3E0;
+        }
+
+        .g2 h3 {
+            color: #E65100;
+        }
+
+        .g3 {
+            border-color: #FFFF8D;
+            background: #FFFDE7;
+        }
+
+        .g3 h3 {
+            color: #F57F17;
+        }
+
+        .g4 {
+            border-color: #CCFF90;
+            background: #F1F8E9;
+        }
+
+        .g4 h3 {
+            color: #33691E;
+        }
+
+        .g5 {
+            border-color: #84FFFF;
+            background: #E0F7FA;
+        }
+
+        .g5 h3 {
+            color: #006064;
+        }
+
+        .g6 {
+            border-color: #B388FF;
+            background: #EDE7F6;
+        }
+
+        .g6 h3 {
+            color: #311B92;
+        }
+
+        .g-extra {
+            border-color: #212121;
+            background: #ECEFF1;
+            grid-column: span 2;
+        }
+
+        .g-extra h3 {
+            color: #263238;
+        }
+
+        /* Locked State - Override all grade colors */
+        .grade-card.locked {
+            border-color: #E0E0E0 !important;
+            background: #FAFAFA !important;
+            position: relative;
+        }
+
+        .grade-card.locked h3,
+        .grade-card.locked p {
+            color: #BDBDBD !important;
+        }
+
+        .grade-card.locked::after {
+            content: '🔒';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.2rem;
+            opacity: 0.4;
+        }
+
+        .grade-card.locked:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .test-btn {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .test-btn:active {
+            transform: scale(0.95);
+        }
+
+        .test-btn:disabled {
+            background: #BDBDBD;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Topic Selection */
+        .topic-list {
+            list-style: none;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .topic-label {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            font-size: 1.2rem;
+            transition: background 0.2s;
+        }
+
+        .topic-label:hover {
+            background: #F5F5F5;
+        }
+
+        .topic-checkbox {
+            width: 24px;
+            height: 24px;
+            margin-right: 15px;
+            accent-color: #00BCD4;
+        }
+
+        /* Quiz View Layout */
+        .quiz-wrapper {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .quiz-main {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .quiz-tools {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: #ECEFF1;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            background: #FAFAFA;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 250px;
+        }
+
+        .question-text {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #37474F;
+            line-height: 1.5;
+            width: 100%;
+        }
+
+        .shape-container {
+            margin: 20px 0;
+        }
+
+        .vertical-calc {
+            font-family: monospace;
+            font-size: 3rem;
+            border-collapse: collapse;
+            margin: 0 auto;
+            color: #37474F;
+        }
+
+        .vertical-calc td {
+            text-align: right;
+            padding: 0 10px;
+        }
+
+        .vertical-calc .operator {
+            text-align: left;
+        }
+
+        .vertical-calc .line td {
+            border-bottom: 4px solid #37474F;
+            padding: 0;
+            height: 5px;
+        }
+
+        /* Input / Choices */
+        .input-area {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .choices-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        input[type="text"] {
+            font-size: 2rem;
+            padding: 15px;
+            width: 300px;
+            text-align: center;
+            border: 4px solid #CFD8DC;
+            border-radius: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00BCD4;
+        }
+
+        /* Calculator */
+        #calc-container {
+            background: #E0E0E0;
+            padding: 25px;
+            border-radius: 25px;
+            display: none;
+            width: 360px;
+            flex-shrink: 0;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+            order: 2;
+        }
+
+        .calc-display {
+            background: #B4C6A6;
+            color: #212121;
+            font-family: 'Courier New', monospace;
+            font-size: 2.2rem;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: right;
+            margin-bottom: 20px;
+            overflow: hidden;
+            white-space: nowrap;
+            border: 3px solid #8B8B8B;
+            height: 70px;
+            line-height: 35px;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .btn-calc {
+            padding: 15px 0;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 10px;
+            background: #424242;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #212121;
+            font-weight: bold;
+        }
+
+        .btn-calc:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .btn-calc.num {
+            background: #616161;
+        }
+
+        .btn-calc.op {
+            background: #FF9800;
+        }
+
+        .btn-calc.eq {
+            background: #FF9800;
+        }
+
+        .btn-calc.ac {
+            background: #D32F2F;
+        }
+
+        .btn-calc.other {
+            background: #757575;
+        }
+
+        .btn-calc-use {
+            margin-top: 20px;
+            width: 100%;
+            padding: 15px;
+            background: #00BCD4;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 0 #00838F;
+        }
+
+        .btn-calc-use:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        /* Buttons */
+        .btn {
+            font-size: 1.2rem;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .btn-primary {
+            background: #00BCD4;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #CFD8DC;
+            color: #546E7A;
+        }
+
+        .btn-calc-toggle {
+            background: #FF9800;
+            color: white;
+            font-size: 1rem;
+            padding: 8px 20px;
+            margin-bottom: 10px;
+        }
+
+        .btn-choice {
+            background: white;
+            color: #37474F;
+            border: 3px solid #CFD8DC;
+            font-size: 1.3rem;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.05);
+            width: 100%;
+        }
+
+        .btn-choice:active,
+        .btn-choice.selected {
+            transform: translateY(5px);
+            box-shadow: none;
+            border-color: #00BCD4;
+            background: #E0F7FA;
+        }
+
+        .feedback {
+            height: 40px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .correct {
+            color: #4CAF50;
+        }
+
+        .wrong {
+            color: #F44336;
+        }
+
+        /* History Table & Calendar */
+        .history-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .history-btn {
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            background: white;
+            border: 2px solid #CFD8DC;
+            border-radius: 20px;
+            color: #546E7A;
+            font-weight: bold;
+        }
+
+        .history-btn.active {
+            background: #00BCD4;
+            color: white;
+            border-color: #00BCD4;
+        }
+
+        .history-table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #ECEFF1;
+        }
+
+        .history-table th {
+            background: #00BCD4;
+            color: white;
+            font-weight: bold;
+        }
+
+        .history-table tr:nth-child(even) {
+            background: #FAFAFA;
+        }
+
+        .score-good {
+            color: #F57F17;
+            font-weight: bold;
+        }
+
+        .score-bad {
+            color: #37474F;
+        }
+
+        /* Calendar CSS */
+        .calendar-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .cal-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #00BCD4;
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .cal-day-header {
+            font-weight: bold;
+            color: #90A4AE;
+            padding-bottom: 5px;
+        }
+
+        .cal-day {
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .cal-day:hover {
+            background: #E0F7FA;
+        }
+
+        .cal-day.selected {
+            background: #00BCD4;
+            color: white;
+        }
+
+        .cal-day.today {
+            border: 2px solid #FF9800;
+        }
+
+        .cal-day.has-data::after {
+            content: "★";
+            position: absolute;
+            bottom: 2px;
+            font-size: 0.8rem;
+            color: #FFC107;
+        }
+
+        .cal-day.empty {
+            cursor: default;
+            background: none;
+        }
+
+        .filter-msg {
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #00BCD4;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .quiz-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .quiz-main {
+                width: 100%;
+            }
+
+            #calc-container {
+                width: 100%;
+                order: 3;
+            }
+
+            .grade-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .g-extra {
+                grid-column: span 2;
+            }
+
+            input[type="text"] {
+                width: 100%;
+            }
+
+            .choices-area {
+                grid-template-columns: 1fr;
+            }
+
+            .vertical-calc {
+                font-size: 2.2rem;
+            }
+
+            .quiz-tools {
+                justify-content: center;
+            }
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            font-size: 0.9em;
+            margin: 0 5px;
+        }
+
+        .frac .top {
+            border-bottom: 2px solid #37474F;
+            padding: 0 5px;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .frac .bottom {
+            padding: 0 5px;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .op {
+            margin: 0 10px;
+        }
+
+        /* Memo Pad */
+        #memo-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            pointer-events: none;
+            overflow: hidden;
+            touch-action: none;
+            background: rgba(255, 255, 255, 0);
+            transition: background 0.3s;
+        }
+
+        #memo-wrapper.memo-active {
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        #memo-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        #memo-guide {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(76, 175, 80, 0.95);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            display: none;
+            z-index: 1001;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        #memo-toolbar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            display: none;
+            gap: 15px;
+            align-items: center;
+            z-index: 101;
+            pointer-events: auto;
+        }
+
+        .memo-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 10px;
+            border: 2px solid #EEE;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            transition: transform 0.1s;
+            padding: 3px;
+        }
+
+        .memo-btn:active {
+            transform: scale(0.9);
+        }
+
+        .memo-btn.active {
+            background: #E0F7FA;
+            border-color: #00BCD4;
+            transform: scale(1.05);
+        }
+
+        .memo-btn-label {
+            font-size: 0.6rem;
+            margin-top: 2px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .color-dot {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .color-dot.active {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+
+        .color-dot-label {
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        /* Confetti Animation */
+        #confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            animation: confetti-fall linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Birthday Modal */
+        .birthday-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Graphical Grade Cards (All Grades) */
+        .grade-card[data-grade="1"],
+        .grade-card[data-grade="2"],
+        .grade-card[data-grade="3"],
+        .grade-card[data-grade="4"],
+        .grade-card[data-grade="5"],
+        .grade-card[data-grade="6"] {
+            /* grid-column: span 2;  Removed for Flexbox */
+            flex: 1 1 45%;
+            /* Take up roughly half width */
+            min-width: 350px;
+            /* Minimum width to maintain detail */
+            max-width: 600px;
+            /* Maximum width */
+
+            margin-bottom: 20px;
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            min-height: auto !important;
+            overflow: hidden;
+        }
+
+        .graphic-container {
+            position: relative;
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .grade-card:hover .graphic-container {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Always visible (no grayscale) */
+        .grade-card.locked .graphic-container {
+            filter: none;
+            opacity: 1;
+        }
+
+        /* Remove lock icon */
+        .grade-card.locked .graphic-container::after {
+            display: none;
+        }
+
+        .graphic-img {
+            width: 100%;
+            display: block;
+            height: auto;
+        }
+
+        /* Clickable Areas - Common for all UI images */
+        .click-area {
+            position: absolute;
+            cursor: pointer;
+            border-radius: 10px;
+            background: transparent;
+            z-index: 5;
+        }
+
+        .click-area:active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .practice-area {
+            top: 45%;
+            left: 10%;
+            width: 80%;
+            height: 25%;
+        }
+
+        .test-area {
+            bottom: 5%;
+            left: 10%;
+            width: 80%;
+            height: 22%;
+        }
+
+
+
+        .birthday-modal.show {
+            display: flex;
+        }
+
+        .birthday-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .birthday-content h2 {
+            color: #00BCD4;
+            margin-bottom: 10px;
+        }
+
+        .birthday-content p {
+            color: #607D8B;
+            margin-bottom: 30px;
+        }
+
+        .birthday-form {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .birthday-form select {
+            padding: 10px 15px;
+            font-size: 1rem;
+            border: 2px solid #B2EBF2;
+            border-radius: 10px;
+            background: white;
+            color: #37474F;
+            cursor: pointer;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+        }
+
+        .birthday-form select:focus {
+            outline: none;
+            border-color: #00BCD4;
+        }
+
+        .birthday-submit {
+            background: linear-gradient(135deg, #00BCD4, #26C6DA);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 188, 212, 0.3);
+        }
+
+        .birthday-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 188, 212, 0.4);
+        }
+
+        /* Grade Selector */
+        .grade-selector-container {
+            text-align: center;
+            margin: 20px 0 30px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #E0F7FA, #B2EBF2);
+            border-radius: 15px;
+        }
+
+        .grade-selector-container label {
+            display: block;
+            font-size: 1.2rem;
+            color: #00838F;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .grade-selector-container select {
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            border: 3px solid #00BCD4;
+            border-radius: 15px;
+            background: white;
+            color: #37474F;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            min-width: 200px;
+            transition: all 0.3s;
+        }
+
+        .grade-selector-container select:focus {
+            outline: none;
+            border-color: #0097A7;
+            box-shadow: 0 0 15px rgba(0, 188, 212, 0.3);
+        }
+
+        .grade-selector-container select:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="confetti-container"></div>
+
+    <!-- Birthday Modal -->
+    <div id="birthday-modal" class="birthday-modal">
+        <div class="birthday-content">
+            <h2>🎂 ようこそ！</h2>
+            <p>あなたの誕生日を教えてね</p>
+            <div class="birthday-form">
+                <select id="birth-year">
+                    <option value="">年</option>
+                </select>
+                <select id="birth-month">
+                    <option value="">月</option>
+                    <option value="1">1月</option>
+                    <option value="2">2月</option>
+                    <option value="3">3月</option>
+                    <option value="4">4月</option>
+                    <option value="5">5月</option>
+                    <option value="6">6月</option>
+                    <option value="7">7月</option>
+                    <option value="8">8月</option>
+                    <option value="9">9月</option>
+                    <option value="10">10月</option>
+                    <option value="11">11月</option>
+                    <option value="12">12月</option>
+                </select>
+                <select id="birth-day">
+                    <option value="">日</option>
+                </select>
+            </div>
+            <button class="birthday-submit" onclick="saveBirthday()">OK！</button>
+        </div>
+    </div>
+
+    <div id="app">
+        <!-- Home View -->
+        <div id="home-view" class="view active">
+            <h1 onclick="resetLocalStorage()" style="cursor: pointer;" title="クリックでシークレット...">🧸 小学生さんすう 🌟</h1>
+
+            <!-- Grade Selector -->
+            <div class="grade-selector-container">
+                <label for="grade-select">あなたの学年を選んでね</label>
+                <select id="grade-select" onchange="app.updateSelectedGrade()">
+                    <option value="1">1年生</option>
+                    <option value="2">2年生</option>
+                    <option value="3">3年生</option>
+                    <option value="4">4年生</option>
+                    <option value="5">5年生</option>
+                    <option value="6">6年生</option>
+                </select>
+            </div>
+
+            <h2>学年をえらんでね！</h2>
+            <div class="mode-toggle">
+                <span class="mode-label" id="label-basic">ふつう</span>
+                <label class="switch-container">
+                    <input type="checkbox" id="challenge-toggle" onchange="app.toggleMode()">
+                    <span class="slider"></span>
+                </label>
+                <span class="mode-label" id="label-challenge">チャレンジ</span>
+            </div>
+            <div class="grade-grid">
+                <!-- Grade 1 -->
+                <div class="grade-card locked" data-grade="1" style="display: block;">
+                    <div class="graphic-container">
+                        <img src="images/ui1.jpg" alt="1ねんせい" class="graphic-img">
+                        <div class="click-area practice-area" onclick="app.prepareQuiz(1); event.stopPropagation();"
+                            title="練習モードへ"></div>
+                        <div class="click-area test-area" onclick="app.startTest(1); event.stopPropagation();"
+                            title="テストモードへ"></div>
+                    </div>
+                </div>
+
+                <!-- Grade 2 -->
+                <div class="grade-card locked" data-grade="2" style="display: block;">
+                    <div class="graphic-container">
+                        <img src="images/UI2.jpg" alt="2年生" class="graphic-img">
+                        <div class="click-area practice-area" onclick="app.prepareQuiz(2); event.stopPropagation();"
+                            title="練習モードへ"></div>
+                        <div class="click-area test-area" onclick="app.startTest(2); event.stopPropagation();"
+                            title="テストモードへ"></div>
+                    </div>
+                </div>
+
+                <!-- Grade 3 -->
+                <div class="grade-card locked" data-grade="3" style="display: block;">
+                    <div class="graphic-container">
+                        <img src="images/UI3.jpg" alt="3年生" class="graphic-img">
+                        <div class="click-area practice-area" onclick="app.prepareQuiz(3); event.stopPropagation();"
+                            title="練習モードへ"></div>
+                        <div class="click-area test-area" onclick="app.startTest(3); event.stopPropagation();"
+                            title="テストモードへ"></div>
+                    </div>
+                </div>
+
+                <!-- Grade 4 -->
+                <div class="grade-card locked" data-grade="4" style="display: block;">
+                    <div class="graphic-container">
+                        <img src="images/UI4.jpg" alt="4年生" class="graphic-img">
+                        <div class="click-area practice-area" onclick="app.prepareQuiz(4); event.stopPropagation();"
+                            title="練習モードへ"></div>
+                        <div class="click-area test-area" onclick="app.startTest(4); event.stopPropagation();"
+                            title="テストモードへ"></div>
+                    </div>
+                </div>
+
+                <!-- Grade 5 -->
+                <div class="grade-card locked" data-grade="5" style="display: block;">
+                    <div class="graphic-container">
+                        <img src="images/UI5.jpg" alt="5年生" class="graphic-img">
+                        <div class="click-area practice-area" onclick="app.prepareQuiz(5); event.stopPropagation();"
+                            title="練習モードへ"></div>
+                        <div class="click-area test-area" onclick="app.startTest(5); event.stopPropagation();"
+                            title="テストモードへ"></div>
+                    </div>
+                </div>
+
+                <!-- Grade 6 -->
+                <div class="grade-card locked" data-grade="6" style="display: block;">
+                    <div class="graphic-container">
+                        <img src="images/UI6.jpg" alt="6年生" class="graphic-img">
+                        <div class="click-area practice-area" onclick="app.prepareQuiz(6); event.stopPropagation();"
+                            title="練習モードへ"></div>
+                        <div class="click-area test-area" onclick="app.startTest(6); event.stopPropagation();"
+                            title="テストモードへ"></div>
+                    </div>
+                </div>
+                <div class="grade-card g-extra locked" data-grade="7">
+                    <h3>応用問題</h3>
+                    <p>難しいもんだい</p>
+                    <button class="test-btn" onclick="app.startTest(7); event.stopPropagation();">📝 テスト</button>
+                    <button class="test-btn" onclick="app.prepareQuiz(7); event.stopPropagation();"
+                        style="background: linear-gradient(135deg, #42A5F5, #2196F3); margin-left:5px;">練習</button>
+                </div>
+                <div class="grade-card" style="border-color: #FF6B9D; background: #FFE5EC; cursor: pointer;"
+                    onclick="window.location.href='math-box.html'">
+                    <h3 style="color: #C2185B;">📦 算数のはこ</h3>
+                    <p style="color: #90A4AE;">色々なツール</p>
+                </div>
+                <div class="grade-card" style="border-color: #9C27B0; background: #F3E5F5; cursor: pointer;"
+                    onclick="window.location.href='gacha.html'">
+                    <h3 style="color: #6A1B9A;">🎁 ごほうびガチャ</h3>
+                    <p style="color: #90A4AE;">ステッカーをあつめよう</p>
+                </div>
+                <div class="grade-card" style="border-color: #BA68C8; background: #F3E5F5; cursor: pointer;"
+                    onclick="window.location.href='story.html'">
+                    <h3 style="color: #8E24AA;">📖 ストーリー</h3>
+                    <p style="color: #90A4AE;">物語をすすめよう</p>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="app.showHistory()">📖 べんきょうのきろく</button>
+            </div>
+        </div>
+
+        <!-- Topic Selection View -->
+        <div id="topic-view" class="view">
+            <h2 id="topic-grade-title">学習する内容をえらんでね</h2>
+            <ul class="topic-list" id="topic-list"></ul>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="app.deselectAllTopics()"
+                    style="margin-bottom: 20px;">全て外す</button>
+                <br>
+                <button class="btn btn-primary" onclick="app.startQuizFromSelection()">スタート！</button>
+                <br><br>
+                <button class="btn btn-secondary" onclick="app.showHome()">もどる</button>
+            </div>
+        </div>
+
+        <!-- Quiz View -->
+        <div id="quiz-view" class="view">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <button class="btn btn-secondary" onclick="app.showHome()"
+                    style="padding:5px 15px; font-size:1rem;">やめる</button>
+                <div style="display:flex; gap:10px;">
+                    <button id="memo-toggle-btn" class="btn btn-calc-toggle" style="background:#5C6BC0;"
+                        onclick="app.toggleMemo()">📝 メモ&ツール</button>
+                    <button id="calc-toggle-btn" class="btn btn-calc-toggle" onclick="app.toggleCalc()">🧮
+                        電卓</button>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <h2 id="quiz-title">もんだい</h2>
+            <div class="quiz-wrapper">
+                <div class="quiz-main">
+                    <div class="question-box">
+                        <div class="question-text" id="question-text"></div>
+                        <div class="feedback" id="feedback"></div>
+                    </div>
+                    <div class="input-area" id="input-area">
+                        <input type="text" id="answer-input" placeholder="答え" onkeypress="app.handleEnter(event)"
+                            autocomplete="off">
+                        <button class="btn btn-primary" onclick="app.checkAnswer()">決定</button>
+                        <button class="btn btn-secondary" onclick="app.skipQuestion()"
+                            style="margin-left:10px;">つぎのもんだいへ</button>
+                    </div>
+                    <!-- Unit Buttons -->
+                    <div class="input-area" style="margin-top: 10px; gap: 5px;">
+                        <button class="btn btn-secondary" style="padding: 5px 15px; font-size: 1rem;"
+                            onclick="app.insertUnit('m')">m</button>
+                        <button class="btn btn-secondary" style="padding: 5px 15px; font-size: 1rem;"
+                            onclick="app.insertUnit('cm')">cm</button>
+                        <button class="btn btn-secondary" style="padding: 5px 15px; font-size: 1rem;"
+                            onclick="app.insertUnit('mm')">mm</button>
+                    </div>
+                    <div class="choices-area" id="choices-area" style="display:none;"></div>
+                </div>
+                <div id="calc-container">
+                    <div class="calc-display" id="calc-display">0</div>
+                    <div class="calc-grid">
+                        <button class="btn-calc ac" onclick="app.calcInput('AC')">AC</button>
+                        <button class="btn-calc other" onclick="app.calcInput('DEL')">▶</button>
+                        <button class="btn-calc other" onclick="app.calcInput('/')" style="font-size:1.2rem;">/</button>
+                        <button class="btn-calc op" onclick="app.calcInput('÷')">÷</button>
+                        <button class="btn-calc num" onclick="app.calcInput('7')">7</button>
+                        <button class="btn-calc num" onclick="app.calcInput('8')">8</button>
+                        <button class="btn-calc num" onclick="app.calcInput('9')">9</button>
+                        <button class="btn-calc op" onclick="app.calcInput('×')">×</button>
+                        <button class="btn-calc num" onclick="app.calcInput('4')">4</button>
+                        <button class="btn-calc num" onclick="app.calcInput('5')">5</button>
+                        <button class="btn-calc num" onclick="app.calcInput('6')">6</button>
+                        <button class="btn-calc op" onclick="app.calcInput('-')">-</button>
+                        <button class="btn-calc num" onclick="app.calcInput('1')">1</button>
+                        <button class="btn-calc num" onclick="app.calcInput('2')">2</button>
+                        <button class="btn-calc num" onclick="app.calcInput('3')">3</button>
+                        <button class="btn-calc op" onclick="app.calcInput('+')">+</button>
+                        <button class="btn-calc num" onclick="app.calcInput('0')">0</button>
+                        <button class="btn-calc num" onclick="app.calcInput('3.14')"
+                            style="font-size:1rem;">3.14</button>
+                        <button class="btn-calc num" onclick="app.calcInput('.')">.</button>
+                        <button class="btn-calc eq" onclick="app.calcInput('=')">=</button>
+                    </div>
+                    <button class="btn-calc-use" onclick="app.useCalcResult()">答えを入力欄にコピー</button>
+                </div>
+            </div>
+
+            <!-- Memo Pad Overlay -->
+            <div id="memo-wrapper">
+                <div id="memo-guide">💡 電卓や回答をするには、メモ&ツールを閉じてね！</div>
+                <canvas id="memo-canvas"></canvas>
+                <div id="memo-toolbar">
+                    <button class="memo-btn active" id="tool-pen" onclick="app.memo.setTool('pen')"><span>✏️</span>
+                        <div class="memo-btn-label">ペン</div>
+                    </button>
+                    <button class="memo-btn" id="tool-eraser" onclick="app.memo.setTool('eraser')"><span>🧽</span>
+                        <div class="memo-btn-label">けしゴム</div>
+                    </button>
+                    <button class="memo-btn" id="tool-line" onclick="app.memo.setTool('line')"><span>📏</span>
+                        <div class="memo-btn-label">せん</div>
+                    </button>
+                    <button class="memo-btn" id="tool-circle" onclick="app.memo.setTool('circle')"><span>⭕</span>
+                        <div class="memo-btn-label">まる</div>
+                    </button>
+                    <button class="memo-btn" id="tool-rect" onclick="app.memo.setTool('rect')"><span>▢</span>
+                        <div class="memo-btn-label">しかく</div>
+                    </button>
+                    <div style="width:1px; height:55px; background:#ddd;"></div>
+                    <div class="color-dot active" style="background:black;" onclick="app.memo.setColor('black')">
+                        <div class="color-dot-label">くろ</div>
+                    </div>
+                    <div class="color-dot" style="background:#F44336;" onclick="app.memo.setColor('#F44336')">
+                        <div class="color-dot-label">あか</div>
+                    </div>
+                    <div class="color-dot" style="background:#2196F3;" onclick="app.memo.setColor('#2196F3')">
+                        <div class="color-dot-label">あお</div>
+                    </div>
+                    <div style="width:1px; height:55px; background:#ddd;"></div>
+                    <button class="memo-btn" style="font-size:0.9rem;" onclick="app.memo.toggleSize()"><span
+                            id="size-label">細</span>
+                        <div class="memo-btn-label">ふとさ</div>
+                    </button>
+                    <div style="width:1px; height:55px; background:#ddd;"></div>
+                    <button class="memo-btn" onclick="app.memo.clear()"><span>🗑️</span>
+                        <div class="memo-btn-label">けす</div>
+                    </button>
+                    <button class="memo-btn" style="background:#ECEFF1;" onclick="app.toggleMemo()"><span>✕</span>
+                        <div class="memo-btn-label">とじる</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result View -->
+        <div id="result-view" class="view">
+            <h1>けっかはっぴょう！</h1>
+            <div class="result-card">
+                <div class="score-display" id="final-score">100点</div>
+                <p id="result-message" style="font-size:1.5rem;">すごい！ぜんもんせいかい！</p>
+                <p id="result-time" style="color:#607D8B; margin-top:10px;">かかった時間: 00:00</p>
+            </div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="app.showHome()">もういちどチャレンジ！</button>
+            </div>
+        </div>
+
+        <!-- History View with Calendar -->
+        <div id="history-view" class="view">
+            <h1>べんきょうのきろく</h1>
+
+            <div class="history-controls">
+                <button class="history-btn active" id="btn-hist-list" onclick="app.toggleHistoryMode('list')">📋
+                    一覧</button>
+                <button class="history-btn" id="btn-hist-cal" onclick="app.toggleHistoryMode('calendar')">📅
+                    カレンダー</button>
+            </div>
+
+            <!-- Calendar Container -->
+            <div id="calendar-view-container" style="display:none;">
+                <div class="calendar-container">
+                    <div class="cal-header">
+                        <button class="cal-btn" onclick="app.changeCalMonth(-1)">&#9664;</button>
+                        <span id="cal-title">2026年 2月</span>
+                        <button class="cal-btn" onclick="app.changeCalMonth(1)">&#9654;</button>
+                    </div>
+                    <div class="cal-grid" id="cal-grid">
+                        <!-- Days injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-msg" id="history-filter-msg">すべての記録</div>
+
+            <div class="history-table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>日付</th>
+                            <th>学年</th>
+                            <th>点数</th>
+                            <th>時間</th>
+                            <th>復習</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-secondary" onclick="app.showHome()">もどる</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="problem_generator.js"></script>
+    <script>
+        class App {
+            constructor() {
+                this.currentView = 'home'; this.history = JSON.parse(localStorage.getItem('mathAppHistory')) || [];
+                this.calcValue = '0'; this.isReviewMode = false; this.isCalcVisible = false;
+                this.historyMode = 'list'; this.selectedFilterDate = null;
+                this.currentCalDate = new Date();
+                document.getElementById('cal-title').innerText = `${this.currentCalDate.getFullYear()}年 ${this.currentCalDate.getMonth() + 1}月`;
+                setTimeout(() => this.toggleMode(), 0);
+            }
+            showView(id) { document.querySelectorAll('.view').forEach(e => e.classList.remove('active')); document.getElementById(id + '-view').classList.add('active'); this.currentView = id; }
+            showHome() {
+                this.showView('home');
+                this.updateGradeCards();
+            }
+            toggleMode() {
+                this.isChallengeMode = document.getElementById('challenge-toggle').checked;
+                document.getElementById('label-basic').classList.toggle('active', !this.isChallengeMode);
+                document.getElementById('label-challenge').classList.toggle('active', this.isChallengeMode);
+                document.getElementById('app').style.border = this.isChallengeMode ? '4px solid #FF9800' : 'none';
+            }
+            toggleCalc() {
+                this.isCalcVisible = !this.isCalcVisible;
+                document.getElementById('calc-container').style.display = this.isCalcVisible ? 'block' : 'none';
+                document.getElementById('calc-toggle-btn').innerText = this.isCalcVisible ? '🧮 電卓をかくす' : '🧮 電卓';
+            }
+            prepareQuiz(g) {
+                this.currentGrade = g; this.isReviewMode = false; this.isTestMode = false; const list = document.getElementById('topic-list'); list.innerHTML = '';
+                ProblemGenerator.getTopics(g, this.isChallengeMode).forEach(t => { list.innerHTML += `<label class="topic-label"><input type="checkbox" class="topic-checkbox" value="${t.id}" checked> ${t.name}</label>`; });
+                document.getElementById('topic-grade-title').innerText = `${g === 7 ? '応用' : g + '年生'}の内容`; this.showView('topic');
+            }
+            startQuizFromSelection() {
+                const boxes = document.querySelectorAll('.topic-checkbox:checked'); this.selectedTopics = Array.from(boxes).map(b => b.value);
+                if (!this.selectedTopics.length) return alert('選んでね');
+                this.questions = []; for (let i = 0; i < 10; i++)this.questions.push(ProblemGenerator.generate(this.currentGrade, this.isChallengeMode, this.selectedTopics));
+                this.startQuizCommon();
+            }
+            startTest(grade) {
+                this.currentGrade = grade;
+                this.selectedTopics = [];
+                this.isReviewMode = false;
+                this.isTestMode = true;
+                // Generate 10 questions from all topics in this grade
+                const topics = ProblemGenerator.getTopics(grade, false).map(t => t.id);
+                this.questions = [];
+                for (let i = 0; i < 10; i++) {
+                    this.questions.push(ProblemGenerator.generate(grade, false, topics));
+                }
+                this.startQuizCommon();
+            }
+            startReview(idx) {
+                // idx is index in filtered list. Find actual record.
+                const filtered = this.getFilteredHistory();
+                const rec = filtered[idx];
+                if (!rec.wrongQuestions || !rec.wrongQuestions.length) return alert('復習はありません');
+                this.questions = rec.wrongQuestions; this.currentGrade = rec.grade; this.isReviewMode = true; this.startQuizCommon();
+            }
+            startQuizCommon() {
+                this.currentQuestionIndex = 0; this.score = 0; this.startTime = Date.now(); this.sessionWrongQs = []; this.earnedPoints = 0;
+                const titleText = this.isTestMode ? '📝 テスト' : (this.isReviewMode ? '復習' : (this.currentGrade === 7 ? '応用' : this.currentGrade + '年生'));
+                document.getElementById('quiz-title').innerText = titleText;
+                this.isCalcVisible = false; document.getElementById('calc-container').style.display = 'none'; document.getElementById('calc-toggle-btn').innerText = '🧮 電卓';
+                this.showView('quiz'); this.renderQuestion();
+            }
+            renderQuestion() {
+                const q = this.questions[this.currentQuestionIndex];
+                document.getElementById('question-text').innerHTML = `<div>${q.text}</div>${q.html ? `<div class="shape-container">${q.html}</div>` : ''}`;
+                const inp = document.getElementById('answer-input'), ch = document.getElementById('choices-area');
+                if (q.type.includes('choice')) { inp.parentElement.style.display = 'none'; ch.style.display = 'grid'; ch.innerHTML = ''; q.choices.forEach(c => { const b = document.createElement('button'); b.className = 'btn btn-choice'; b.innerText = c; b.onclick = () => this.checkAnswer(c); ch.appendChild(b); }); }
+                else { inp.parentElement.style.display = 'flex'; ch.style.display = 'none'; inp.value = ''; inp.focus(); }
+                document.getElementById('feedback').innerText = ''; document.getElementById('progress-fill').style.width = `${(this.currentQuestionIndex / this.questions.length) * 100}%`;
+                // Clear memo canvas when question changes
+                if (this.memo) this.memo.clear(true);
+            }
+            checkAnswer(val = null) {
+                const q = this.questions[this.currentQuestionIndex], fb = document.getElementById('feedback');
+                let correct = false, needsReduce = false;
+                if (val) { if (val === q.answer) correct = true; }
+                else {
+                    let input = document.getElementById('answer-input').value.trim().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[:：]/g, ':').replace(/\s/g, '');
+                    if (q.type === 'math-frac') {
+                        if (input.includes('/')) {
+                            const [n, d] = input.split('/').map(Number);
+                            if (n && d) {
+                                const [an, ad] = q.answer.split('/').map(Number);
+                                if (Math.abs(n / d - an / ad) < 0.0001) { if (ProblemGenerator.gcd(n, d) > 1) needsReduce = true; else correct = true; }
+                            }
+                        }
+                    } else if (q.type === 'clock') { if (input === q.answer) correct = true; }
+                    else if (q.type === 'math-unit') {
+                        // Normalize input for unit comparison (remove spaces, convert full-width)
+                        const normInput = input.replace(/\s+/g, '').replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+                        const normAns = q.answer.replace(/\s+/g, '');
+                        if (normInput === normAns) correct = true;
+                    }
+                    else { if (Math.abs(parseFloat(input) - q.answer) < 0.01) correct = true; }
+                }
+                if (needsReduce) { fb.innerText = '約分してね！'; fb.className = 'feedback score-bad'; return; }
+                if (correct) {
+                    this.score++;
+                    // Award points in practice mode only (not test mode)
+                    if (!this.isTestMode) {
+                        // Get current user's grade to determine point bonus
+                        const selectedGrade = localStorage.getItem('selectedGrade') || '1';
+                        const userGradeNum = parseInt(selectedGrade);
+                        const problemGradeNum = this.currentGrade;
+
+                        // Double points (20p) if problem is at user's grade level or higher
+                        const basePoints = 10;
+                        const pointsToAward = (problemGradeNum >= userGradeNum) ? basePoints * 2 : basePoints;
+
+                        this.earnedPoints = (this.earnedPoints || 0) + pointsToAward;
+                    }
+                    fb.innerText = 'せいかい！⭕';
+                    fb.className = 'feedback correct';
+                    setTimeout(() => this.nextQ(), 1000);
+                }
+                else { this.sessionWrongQs.push(q); fb.innerText = `正解は ${q.answer}`; fb.className = 'feedback wrong'; setTimeout(() => this.nextQ(), 2500); }
+            }
+            insertUnit(u) {
+                const input = document.getElementById('answer-input');
+                input.value += u;
+                input.focus();
+            }
+            nextQ() { this.currentQuestionIndex++; if (this.currentQuestionIndex >= this.questions.length) this.finish(); else this.renderQuestion(); }
+            skipQuestion() {
+                if (confirm('この問題をスキップして次に進みますか？')) {
+                    this.sessionWrongQs.push(this.questions[this.currentQuestionIndex]);
+                    this.nextQ();
+                }
+            }
+            finish() {
+                const time = Math.floor((Date.now() - this.startTime) / 1000), m = Math.floor(time / 60), s = time % 60, ts = `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+                const finalScore = Math.round((this.score / this.questions.length) * 100);
+                this.history.unshift({
+                    date: new Date().toLocaleDateString('ja-JP'),
+                    grade: this.isReviewMode ? `${this.currentGrade}(復)` : this.currentGrade,
+                    score: finalScore,
+                    time: ts,
+                    wrongQuestions: this.sessionWrongQs,
+                    isTest: this.isTestMode
+                });
+                if (this.history.length > 100) this.history.pop();
+                localStorage.setItem('mathAppHistory', JSON.stringify(this.history));
+                document.getElementById('final-score').innerText = `${finalScore}点`; document.getElementById('result-time').innerText = `時間: ${ts}`;
+
+                // Test mode special message
+                if (this.isTestMode) {
+                    if (finalScore >= 90) {
+                        document.getElementById('result-message').innerText = '🎉 テスト合格！🎊';
+                        this.showConfetti();
+
+                        // Award 1000 points for first-time test pass
+                        const testPassKey = `testPassed_grade${this.currentGrade}`;
+                        const hasPassedBefore = localStorage.getItem(testPassKey);
+
+                        if (!hasPassedBefore) {
+                            const currentPoints = parseInt(localStorage.getItem('gachaPoints') || '0');
+                            const bonusPoints = 1000;
+                            const newPoints = currentPoints + bonusPoints;
+                            localStorage.setItem('gachaPoints', newPoints);
+                            localStorage.setItem(testPassKey, 'true');
+
+                            const pointMsg = document.createElement('div');
+                            pointMsg.style.cssText = 'margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #FF1493, #FF69B4); border-radius: 15px; color: white; font-size: 1.3rem; font-weight: bold; box-shadow: 0 5px 15px rgba(255, 20, 147, 0.5);';
+                            pointMsg.innerHTML = `🎁 初回合格ボーナス +${bonusPoints}P ゲット！<br><span style="font-size: 1rem;">(合計: ${newPoints}P)</span>`;
+                            document.getElementById('result-message').parentElement.appendChild(pointMsg);
+                        }
+                    } else {
+                        document.getElementById('result-message').innerText = 'テスト不合格。もう一度チャレンジ！💪';
+                    }
+                } else {
+                    document.getElementById('result-message').innerText = finalScore === 100 ? 'パーフェクト！👑' : finalScore >= 80 ? 'すごい！🌟' : 'がんばったね！👍';
+
+                    // Add earned points notification for practice mode
+                    if (this.earnedPoints && this.earnedPoints > 0) {
+                        const currentPoints = parseInt(localStorage.getItem('gachaPoints') || '0');
+                        const newPoints = currentPoints + this.earnedPoints;
+                        localStorage.setItem('gachaPoints', newPoints);
+
+                        const pointMsg = document.createElement('div');
+                        pointMsg.style.cssText = 'margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #FFD700, #FFA500); border-radius: 15px; color: white; font-size: 1.3rem; font-weight: bold; box-shadow: 0 5px 15px rgba(255, 165, 0, 0.3);';
+                        pointMsg.innerHTML = `🎁 ごほうびポイント +${this.earnedPoints}P ゲット！<br><span style="font-size: 1rem;">(合計: ${newPoints}P)</span>`;
+                        document.getElementById('result-message').parentElement.appendChild(pointMsg);
+                    }
+                }
+
+                this.showView('result');
+                this.updateGradeCards();
+            }
+            handleEnter(e) { if (e.key === 'Enter') this.checkAnswer(); }
+            calcInput(v) {
+                if (v === 'AC') this.calcValue = '0'; else if (v === 'DEL') this.calcValue = this.calcValue.length > 1 ? this.calcValue.slice(0, -1) : '0'; else if (v === '=') try { this.calcValue = eval(this.calcValue.replace(/×/g, '*').replace(/÷/g, '/')).toString() } catch { this.calcValue = 'Error' }
+                else { if (this.calcValue === '0' && !isNaN(v)) this.calcValue = v; else this.calcValue += v; }
+                document.getElementById('calc-display').innerText = this.calcValue;
+            }
+            useCalcResult() { document.getElementById('answer-input').value = this.calcValue; }
+
+            // History & Calendar Logic
+            toggleHistoryMode(mode) {
+                this.historyMode = mode;
+                document.getElementById('btn-hist-list').classList.toggle('active', mode === 'list');
+                document.getElementById('btn-hist-cal').classList.toggle('active', mode === 'calendar');
+                document.getElementById('calendar-view-container').style.display = mode === 'calendar' ? 'block' : 'none';
+
+                if (mode === 'list') {
+                    this.selectedFilterDate = null;
+                    this.renderHistoryTable();
+                } else {
+                    this.renderCalendar();
+                    this.selectedFilterDate = new Date().toLocaleDateString('ja-JP'); // default select today
+                    this.renderHistoryTable();
+                }
+            }
+
+            renderCalendar() {
+                const y = this.currentCalDate.getFullYear();
+                const m = this.currentCalDate.getMonth();
+                document.getElementById('cal-title').innerText = `${y}年 ${m + 1}月`;
+                const firstDay = new Date(y, m, 1).getDay();
+                const daysInMonth = new Date(y, m + 1, 0).getDate();
+                const grid = document.getElementById('cal-grid');
+                grid.innerHTML = '<div class="cal-day-header">日</div><div class="cal-day-header">月</div><div class="cal-day-header">火</div><div class="cal-day-header">水</div><div class="cal-day-header">木</div><div class="cal-day-header">金</div><div class="cal-day-header">土</div>';
+
+                // Blank days
+                for (let i = 0; i < firstDay; i++) grid.innerHTML += '<div class="cal-day empty"></div>';
+
+                // Days
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateStr = new Date(y, m, d).toLocaleDateString('ja-JP');
+                    const hasData = this.history.some(h => h.date === dateStr);
+                    let cls = 'cal-day';
+                    if (dateStr === this.selectedFilterDate) cls += ' selected';
+                    if (new Date().toLocaleDateString('ja-JP') === dateStr) cls += ' today';
+                    if (hasData) cls += ' has-data';
+
+                    const div = document.createElement('div');
+                    div.className = cls;
+                    div.innerText = d;
+                    div.onclick = () => this.selectDate(dateStr);
+                    grid.appendChild(div);
+                }
+            }
+
+            changeCalMonth(n) {
+                this.currentCalDate.setMonth(this.currentCalDate.getMonth() + n);
+                this.renderCalendar();
+            }
+
+            selectDate(dateStr) {
+                this.selectedFilterDate = dateStr;
+                this.renderCalendar(); // Re-render to update selected style
+                this.renderHistoryTable();
+            }
+
+            getFilteredHistory() {
+                if (!this.selectedFilterDate && this.historyMode === 'list') return this.history;
+                if (this.selectedFilterDate) return this.history.filter(h => h.date === this.selectedFilterDate);
+                return this.history;
+            }
+
+            renderHistoryTable() {
+                const list = this.getFilteredHistory();
+                const body = document.getElementById('history-body');
+                body.innerHTML = '';
+
+                if (this.historyMode === 'calendar' && this.selectedFilterDate) {
+                    document.getElementById('history-filter-msg').innerText = `${this.selectedFilterDate} の記録 (${list.length}件)`;
+                } else {
+                    document.getElementById('history-filter-msg').innerText = 'すべての記録';
+                }
+
+                if (list.length === 0) {
+                    body.innerHTML = '<tr><td colspan="5" style="color:#999;">きろく は これから！</td></tr>';
+                    return;
+                }
+
+                list.forEach((h, i) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${h.date}</td><td>${h.grade === 7 ? '応用' : h.grade}</td><td class="${h.score >= 80 ? 'score-good' : 'score-bad'}">${h.score}</td><td>${h.time}</td><td>${h.wrongQuestions && h.wrongQuestions.length ? `<button class="btn-secondary" style="font-size:0.8rem" onclick="app.startReview(${i})">復習</button>` : '-'}</td>`;
+                    body.appendChild(tr);
+                });
+            }
+
+            // Proxy showHistory to renderTable
+            showHistory() {
+                this.showView('history');
+                if (!this.historyMode) this.toggleHistoryMode('list'); // Init
+                else this.toggleHistoryMode(this.historyMode);
+            }
+
+            deselectAllTopics() {
+                document.querySelectorAll('.topic-checkbox').forEach(c => c.checked = false);
+            }
+            toggleMemo() { this.memo.toggle(); }
+
+            // Grade Mastery Tracking - Only unlocked by passing test
+            calculateGradeMastery() {
+                const mastery = {};
+                for (let grade = 1; grade <= 7; grade++) {
+                    // Find the most recent test result for this grade
+                    const testRecord = this.history.find(record => {
+                        const recordGrade = parseInt(String(record.grade).replace(/[^0-9]/g, ''));
+                        return recordGrade === grade && record.isTest === true;
+                    });
+
+                    // Grade is unlocked only if test exists and score >= 90
+                    mastery[grade] = testRecord && testRecord.score >= 90;
+                }
+                return mastery;
+            }
+
+            updateGradeCards() {
+                const mastery = this.calculateGradeMastery();
+                for (let grade = 1; grade <= 7; grade++) {
+                    const card = document.querySelector(`.grade-card[data-grade="${grade}"]`);
+                    if (card) {
+                        if (mastery[grade]) {
+                            card.classList.remove('locked');
+                        } else {
+                            card.classList.add('locked');
+                        }
+                    }
+                }
+            }
+
+            showConfetti() {
+                const container = document.getElementById('confetti-container');
+                const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B739', '#52B788'];
+                const confettiCount = 150;
+
+                for (let i = 0; i < confettiCount; i++) {
+                    setTimeout(() => {
+                        const confetti = document.createElement('div');
+                        confetti.className = 'confetti';
+                        confetti.style.left = Math.random() * 100 + '%';
+                        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                        confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                        confetti.style.animationDelay = '0s';
+                        confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+                        container.appendChild(confetti);
+
+                        setTimeout(() => confetti.remove(), 5000);
+                    }, i * 10);
+                }
+            }
+        }
+
+        class MemoPad {
+            constructor() {
+                this.canvas = document.getElementById('memo-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.wrapper = document.getElementById('memo-wrapper');
+                this.toolbar = document.getElementById('memo-toolbar');
+                this.isActive = false;
+                this.tool = 'pen';
+                this.color = 'black';
+                this.size = 2;
+                this.isDrawing = false;
+                this.startX = 0; this.startY = 0;
+                this.savedImage = null;
+
+                const self = this;
+                function resize() {
+                    self.canvas.width = self.wrapper.clientWidth;
+                    self.canvas.height = self.wrapper.clientHeight;
+                }
+                setTimeout(resize, 100);
+                window.addEventListener('resize', resize);
+
+                // Events on wrapper
+                const start = (e) => this.start(e);
+                const move = (e) => this.move(e);
+                const end = (e) => this.end(e);
+
+                this.wrapper.addEventListener('mousedown', start);
+                this.wrapper.addEventListener('mousemove', move);
+                this.wrapper.addEventListener('mouseup', end);
+                this.wrapper.addEventListener('touchstart', start, { passive: false });
+                this.wrapper.addEventListener('touchmove', move, { passive: false });
+                this.wrapper.addEventListener('touchend', end);
+            }
+
+            resize() {
+                this.canvas.width = this.wrapper.clientWidth;
+                this.canvas.height = this.wrapper.clientHeight;
+            }
+
+            toggle() {
+                this.isActive = !this.isActive;
+                this.wrapper.classList.toggle('memo-active', this.isActive);
+                this.toolbar.style.display = this.isActive ? 'flex' : 'none';
+                document.getElementById('memo-guide').style.display = this.isActive ? 'block' : 'none';
+                if (this.isActive) this.resize();
+            }
+
+            setTool(t) {
+                this.tool = t;
+                document.querySelectorAll('.memo-btn').forEach(b => b.classList.remove('active'));
+                const btn = document.getElementById('tool-' + t);
+                if (btn) btn.classList.add('active');
+            }
+
+            setColor(c) {
+                this.color = c;
+                document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('active', d.style.background === c || (c === 'black' && d.style.background === 'black')));
+                if (this.tool === 'eraser') this.setTool('pen');
+            }
+
+            toggleSize() {
+                this.size = this.size === 2 ? 5 : (this.size === 5 ? 10 : 2);
+                const label = this.size === 2 ? '細' : (this.size === 5 ? '中' : '太');
+                const sizeLabel = document.getElementById('size-label');
+                if (sizeLabel) sizeLabel.innerText = label;
+            }
+
+            clear(skipConfirm = false) {
+                if (skipConfirm || confirm('全部消しますか？')) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            }
+
+            getPos(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+                const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+                return { x, y };
+            }
+
+            start(e) {
+                if (!this.isActive) return; // Don't draw if inactive
+                // Only prevent default if inside canvas area to allow scrolling? No, wrapper covers all.
+                // preventDefault is necessary for drawing.
+                if (e.cancelable) e.preventDefault();
+                this.isDrawing = true;
+                const p = this.getPos(e);
+                this.startX = p.x; this.startY = p.y;
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.startX, this.startY);
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+                this.ctx.strokeStyle = this.tool === 'eraser' ? 'rgba(255,255,255,1)' : this.color;
+                this.ctx.lineWidth = this.tool === 'eraser' ? this.size * 5 : this.size;
+                if (this.tool === 'eraser') this.ctx.globalCompositeOperation = 'destination-out';
+                else this.ctx.globalCompositeOperation = 'source-over';
+
+                if (this.tool === 'line' || this.tool === 'circle' || this.tool === 'rect') {
+                    this.savedImage = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+                }
+            }
+
+            move(e) {
+                if (!this.isDrawing || !this.isActive) return;
+                if (e.cancelable) e.preventDefault();
+                const p = this.getPos(e);
+
+                if (this.tool === 'pen' || this.tool === 'eraser') {
+                    this.ctx.lineTo(p.x, p.y);
+                    this.ctx.stroke();
+                } else {
+                    this.ctx.putImageData(this.savedImage, 0, 0);
+                    this.ctx.beginPath();
+                    if (this.tool === 'line') {
+                        this.ctx.moveTo(this.startX, this.startY);
+                        this.ctx.lineTo(p.x, p.y);
+                        this.ctx.stroke();
+                    } else if (this.tool === 'circle') {
+                        const r = Math.sqrt(Math.pow(p.x - this.startX, 2) + Math.pow(p.y - this.startY, 2));
+                        this.ctx.arc(this.startX, this.startY, r, 0, Math.PI * 2);
+                        this.ctx.stroke();
+                    } else if (this.tool === 'rect') {
+                        const w = p.x - this.startX;
+                        const h = p.y - this.startY;
+                        this.ctx.strokeRect(this.startX, this.startY, w, h);
+                    }
+                }
+            }
+
+            end(e) {
+                if (this.isDrawing) {
+                    this.isDrawing = false;
+                    this.ctx.closePath();
+                }
+            }
+        }
+
+        const app = new App();
+        app.memo = new MemoPad();
+
+        // Birthday and Grade Selection Functions
+        function initializeBirthdayModal() {
+            // Populate year dropdown (ages 4-15, roughly 2010-2020)
+            const yearSelect = document.getElementById('birth-year');
+            const currentYear = new Date().getFullYear();
+            for (let year = currentYear - 4; year >= currentYear - 15; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year + '年';
+                yearSelect.appendChild(option);
+            }
+
+            // Populate day dropdown
+            const daySelect = document.getElementById('birth-day');
+            for (let day = 1; day <= 31; day++) {
+                const option = document.createElement('option');
+                option.value = day;
+                option.textContent = day + '日';
+                daySelect.appendChild(option);
+            }
+
+            // Check if birthday already exists
+            const savedBirthday = localStorage.getItem('userBirthday');
+            if (!savedBirthday) {
+                // Show modal for first-time users
+                document.getElementById('birthday-modal').classList.add('show');
+            }
+
+            // Load saved grade selection
+            const savedGrade = localStorage.getItem('selectedGrade');
+            if (savedGrade) {
+                document.getElementById('grade-select').value = savedGrade;
+            }
+        }
+
+        function saveBirthday() {
+            const year = document.getElementById('birth-year').value;
+            const month = document.getElementById('birth-month').value;
+            const day = document.getElementById('birth-day').value;
+
+            if (!year || !month || !day) {
+                alert('すべて選んでね！');
+                return;
+            }
+
+            const birthday = {
+                year: year,
+                month: month,
+                day: day
+            };
+            localStorage.setItem('userBirthday', JSON.stringify(birthday));
+
+            // Hide modal
+            document.getElementById('birthday-modal').classList.remove('show');
+
+            console.log('誕生日を保存しました:', birthday);
+        }
+
+        // Add updateSelectedGrade method to app
+        app.updateSelectedGrade = function () {
+            const grade = document.getElementById('grade-select').value;
+            localStorage.setItem('selectedGrade', grade);
+            console.log('選択した学年:', grade + '年生');
+        };
+
+        // Initialize on load
+        window.addEventListener('load', initializeBirthdayModal);
+
+        function resetLocalStorage() {
+            const code = prompt('🔧 デバッグコードを入力してください：\n(全てのデータが初期化されます)');
+
+            if (code === 'reset' || code === 'clear' || code === 'debug') {
+                const confirmReset = confirm('⚠️ 本当に全てのデータを初期化しますか？\n\n以下のデータが削除されます：\n・学習履歴\n・ガチャコレクション\n・ガチャポイント\n・誕生日情報\n・テスト合格記録\n\nこの操作は取り消せません！');
+
+                if (confirmReset) {
+                    // Clear all localStorage
+                    localStorage.clear();
+
+                    alert('✅ データを初期化しました。\nページをリロードします。');
+
+                    // Reload page
+                    location.reload();
+                }
+            } else if (code) {
+                alert('❌ コードが正しくありません。');
+            }
+        }
+    </script>
+</body>
+
+</html>
